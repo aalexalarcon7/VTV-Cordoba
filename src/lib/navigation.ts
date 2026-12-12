@@ -19,7 +19,7 @@ export const NAVIGATION: NavGroup[] = [
       { href: "/verificaciones", label: "Autos del día", icon: "car", permission: "verificaciones.ver_dia", status: "real" },
       { href: "/pendientes", label: "Mis pendientes", icon: "clock", permission: "verificaciones.ver_propias", status: "real" },
       { href: "/reinspecciones", label: "Reinspecciones", icon: "repeat", permission: "reinspecciones.gestionar", status: "real" },
-      { href: "/documentos", label: "Obleas y formularios", icon: "stamp", permission: "documentos.ver", status: "parcial" },
+      { href: "/documentos", label: "Obleas y formularios", icon: "stamp", permission: "documentos.ver", status: "real" },
     ],
   },
   {
@@ -53,7 +53,7 @@ export const NAVIGATION: NavGroup[] = [
       { href: "/tarifas", label: "Tarifas", icon: "tag", permission: "tarifas.ver", status: "parcial" },
       { href: "/usuarios", label: "Usuarios", icon: "shield", permission: "usuarios.gestionar", status: "parcial" },
       { href: "/recordatorios", label: "Recordatorios WhatsApp", icon: "message", permission: "comunicaciones.ver", status: "prototipo" },
-      { href: "/configuracion", label: "Configuración", icon: "settings", permission: "configuracion.ver", status: "parcial" },
+      { href: "/configuracion", label: "Configuración", icon: "settings", permission: "configuracion.ver", status: "real" },
     ],
   },
 ];

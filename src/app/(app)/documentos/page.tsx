@@ -33,7 +33,7 @@ export default async function DocumentsPage({ searchParams }: PageProps<"/docume
       <PageHeader title="Obleas y formularios" description="Numeración, stock por serie y trazabilidad de cada documento emitido." />
 
       <Alert tone="info" title="Formatos provisorios">
-        La planta todavía no definió sus formatos. Las plantillas son configurables (JSON versionado, medidas en milímetros) y pueden reemplazarse sin cambiar código.
+        Los formatos son configurables (versionados, medidas en milímetros) y se reemplazan sin cambiar código desde Configuración → Documentación.
       </Alert>
 
       <div className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
@@ -86,7 +86,13 @@ export default async function DocumentsPage({ searchParams }: PageProps<"/docume
               </li>
             ))}
           </ul>
-          <p className="border-t border-line-soft px-4 py-3 text-xs text-ink-subtle">El editor visual de formatos está planificado para una próxima etapa.</p>
+          <p className="border-t border-line-soft px-4 py-3 text-xs text-ink-subtle">
+            Lotes, formatos y reglas de emisión se administran en{" "}
+            <Link href="/configuracion/documentos" className="font-medium text-brand hover:underline">
+              Configuración → Documentación
+            </Link>
+            .
+          </p>
         </Card>
       </div>
 

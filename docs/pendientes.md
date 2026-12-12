@@ -9,12 +9,12 @@
 | Nueva verificación | Real | Búsqueda por dominio, autocompletado, reinspección, consentimiento de WhatsApp. |
 | Detalle de verificación | Real | Resultado (atajos 1/2/3), defectos, cobro simple o mixto, documentos, anulación, trazabilidad. |
 | Autos del día / Mis pendientes / Historial / Reinspecciones | Real | Paginación y filtros en el servidor. |
-| Obleas y formularios | Parcial | Emisión, impresión, reimpresión con motivo y anulación con reemisión. Falta el editor visual de formatos y el alta de series. |
+| Obleas y formularios | Real | Emisión, impresión, reimpresión con motivo y anulación con reemisión. Los formatos se editan como JSON con vista previa (falta un editor visual de arrastrar y soltar). |
 | Caja | Parcial | Saldo esperado, movimientos, cierre con arqueo y arrastre. Faltan el resumen semanal, la conciliación bancaria, las rendiciones de caja chica y la confirmación de entregas en la interfaz. |
 | Gastos | Real | Alta, anulación con reverso de caja y filtros. |
-| Tarifas | Parcial | Consulta y alta de valores con vigencia futura. Falta el ABM de categorías. |
+| Tarifas | Real | Consulta y alta de valores con vigencia futura. Las categorías se administran en Configuración. |
 | Usuarios | Parcial | Cambio de rol y activación. El alta con invitación requiere Supabase (servicio en el servidor). |
-| Configuración | Parcial | Edición técnica (JSON). Faltan formularios específicos por parámetro. |
+| Configuración | Real | Categorías, líneas, defectos, lotes de numeración, reglas de emisión y formatos versionados con vista previa. Los parámetros generales se editan como JSON técnico (faltan formularios específicos). |
 | Cuentas corrientes, Pagos y vencimientos, Reportes, Histórico, Empleados, Asistencia, Sueldos, Recordatorios | Prototipo | Modelo de datos y permisos listos. Falta la interfaz. |
 
 ## Datos de negocio a definir por la planta
@@ -35,9 +35,8 @@ Hoy figuran como **pendientes** en Configuración o usan valores de demostració
 
 ## Pendientes técnicos
 
-- Crear el proyecto Supabase exclusivo, aplicar las migraciones y crear el primer usuario jefe.
 - Alta de usuarios desde la app (ruta de servidor con service role, nunca en el cliente).
 - Supabase Storage para fotos de inspección y comprobantes de transferencias.
-- Editor visual de plantillas de documentos.
-- Pruebas end-to-end con Playwright del flujo completo (hoy: 23 pruebas de base de datos y una verificación manual en el navegador).
+- Editor visual (arrastrar y soltar) de formatos de documentos.
+- Pruebas end-to-end con Playwright del flujo completo (hoy: 29 pruebas de base de datos y verificación manual en el navegador).
 - Despliegue en Vercel (no realizado por indicación).

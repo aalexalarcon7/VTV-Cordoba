@@ -33,15 +33,30 @@ Abrir http://localhost:3000. Sin variables de Supabase la app arranca en **modo 
 | `npm run lint` | ESLint |
 | `npm test` | Pruebas de base de datos (reglas de negocio y seguridad) contra PGlite |
 
-## Conectar Supabase (cuando corresponda)
+## Conectar Supabase
 
-> No conectar una base existente de otro sistema. Crear un proyecto **nuevo** y exclusivo.
+> Usar un proyecto **nuevo** y exclusivo de VTV Córdoba. Nunca una base de otro sistema.
 
-1. Crear el proyecto en Supabase y aplicar las migraciones de `supabase/migrations/` en orden (`supabase db push` con la CLI vinculada al proyecto nuevo).
-2. **No** cargar `supabase/seed/demo.sql` en producción: es solo para demostración.
-3. Copiar `.env.example` a `.env.local` y completar `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`.
-4. Crear el primer usuario en Supabase Auth con `app_metadata.role = "jefe"` (el trigger crea su perfil activo). Los usuarios sin rol quedan inactivos.
-5. Cargar la configuración pendiente desde **Configuración** y **Tarifas** (plazos, reglas de cobro de reinspección, vigencias, series de numeración, formatos).
+1. Crear el proyecto en supabase.com (región sugerida: São Paulo) y guardar la contraseña de la base en un gestor de contraseñas.
+2. En **Authentication → Sign In / Providers**, desactivar *Allow new users to sign up*. Los usuarios los da de alta la planta.
+3. Aplicar las migraciones con la CLI (incluida en el proyecto):
+
+   ```powershell
+   npx supabase login
+   ```
+
+   ```powershell
+   npx supabase link --project-ref <REF_DEL_PROYECTO>
+   ```
+
+   ```powershell
+   npx supabase db push --remote
+   ```
+
+   `db push --remote` aplica solo `supabase/migrations/`. El seed de demostración **no** se carga.
+4. Crear el primer usuario en **Authentication → Users → Add user** (con *Auto Confirm User*) y ejecutar `supabase/admin/primer-jefe.sql` en el **SQL Editor**, con su correo.
+5. Copiar `.env.example` a `.env.local` y completar `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (**Project Settings → API Keys**). Reiniciar `npm run dev`: la pantalla de ingreso pasa a pedir correo y contraseña.
+6. Cargar la configuración pendiente desde **Configuración** y **Tarifas**.
 
 ## Estructura
 
@@ -49,6 +64,7 @@ Abrir http://localhost:3000. Sin variables de Supabase la app arranca en **modo 
 supabase/migrations/   Esquema, reglas de negocio (RPC), seguridad (RLS) y catálogo base
 supabase/seed/         Datos ficticios para demostración
 supabase/local/        Stub de auth para ejecutar las migraciones en PGlite
+supabase/admin/        Scripts manuales (alta del primer Jefe)
 src/app/(app)/         Pantallas autenticadas (una carpeta por módulo)
 src/app/(print)/       Previsualización e impresión de documentos
 src/app/login/         Ingreso

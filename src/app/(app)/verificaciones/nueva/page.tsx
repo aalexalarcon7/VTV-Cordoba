@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { requirePermission } from "@/server/auth/session";
+import Link from "next/link";
+import { can, requirePermission } from "@/server/auth/session";
 import { rpc } from "@/server/rpc";
 import { Alert, PageHeader } from "@/components/ui/display";
 import type { Catalog } from "../types";
@@ -16,7 +17,17 @@ export default async function NewInspectionPage() {
     <>
       <PageHeader title="Nueva verificación" description="Ingreso e identificación del vehículo. El resultado y el cobro se cargan a continuación." />
       {catalog.categories.length === 0 ? (
-        <Alert tone="warn" title="No hay categorías configuradas">
+        <Alert
+          tone="warn"
+          title="No hay categorías configuradas"
+          action={
+            can(session, "configuracion.gestionar") ? (
+              <Link href="/configuracion/categorias" className="shrink-0 text-sm font-medium text-warn underline-offset-2 hover:underline">
+                Configurar
+              </Link>
+            ) : undefined
+          }
+        >
           Un responsable debe cargar las categorías y sus tarifas antes de registrar verificaciones.
         </Alert>
       ) : (

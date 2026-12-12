@@ -42,6 +42,16 @@ export type RpcName =
   | "tariff_create"
   | "settings_list"
   | "settings_update"
+  | "catalog_admin_overview"
+  | "document_config_get"
+  | "category_save"
+  | "line_save"
+  | "defect_save"
+  | "document_series_create"
+  | "document_series_set_active"
+  | "document_rule_set"
+  | "document_template_create"
+  | "document_template_activate"
   | "period_close_month"
   | "dashboard_summary";
 

@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import { can, requirePermission } from "@/server/auth/session";
 import { rpc } from "@/server/rpc";
-import { Alert, Badge, Card, CardHeader, PageHeader } from "@/components/ui/display";
+import { Alert, Badge, Card, CardHeader } from "@/components/ui/display";
 import { formatDateTime } from "@/lib/format";
 import { EditSettingButton } from "../tarifas/admin-forms";
 
-export const metadata: Metadata = { title: "Configuración" };
+export const metadata: Metadata = { title: "Configuración · Parámetros" };
 
 type Setting = { key: string; value: unknown; description: string | null; is_pending: boolean; updated_at: string };
 
@@ -20,7 +20,6 @@ export default async function SettingsPage() {
 
   return (
     <>
-      <PageHeader title="Configuración" description="Reglas de negocio de la planta. Ningún plazo, costo ni condición está fijado en el código." />
       {pending > 0 && (
         <div className="mb-5">
           <Alert tone="warn" title={`${pending} parámetros pendientes de definir`}>

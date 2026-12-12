@@ -14,7 +14,8 @@ Sistema de gestión de una planta VTV en Córdoba (una sola planta, sin multiten
 ## Cómo está armado (leer docs/arquitectura.md antes de cambios grandes)
 
 - Toda la lógica de negocio vive en RPC Postgres `public.<fn>(p jsonb)` dentro de `supabase/migrations/`. La app llama `rpc(fn, params)` desde `src/server/rpc.ts`. Para agregar una RPC: escribirla en SQL con `private.require_permission`, sumarla a `RpcName` y escribir su prueba en `tests/db/`.
-- Las migraciones todavía no se aplicaron en ningún servicio, así que en la etapa 1 se editan en el lugar. Una vez aplicadas en Supabase, cada cambio va en una migración nueva.
+- **Las migraciones 0100–1000 ya están aplicadas en Supabase (proyecto `fcgafwhqrryqqmuiiyby`): nunca editar una migración aplicada.** Cada cambio va en una migración nueva, que el usuario aplica con `npx supabase db push --remote` (en su terminal, antes `Remove-Item Env:SUPABASE_ACCESS_TOKEN`: hay un token de otra cuenta en sus variables de Windows).
+- Para probar la UI sin tocar la base real: configuración `vtv-cordoba-demo` de `.claude/launch.json` (fuerza el modo demo).
 - Errores de negocio: `private.fail('CODIGO', 'mensaje')`. El código llega como `AppError.code`.
 - Permisos: `modulo.accion` en `src/lib/auth/permissions.ts` **y** en `20261212001000_base_catalog.sql`. Una prueba verifica que coincidan.
 - Modo demo: sin env de Supabase se usa PGlite con migraciones + `supabase/seed/demo.sql`. Reiniciar `npm run dev` para recargar cambios de SQL.
@@ -22,6 +23,6 @@ Sistema de gestión de una planta VTV en Córdoba (una sola planta, sin multiten
 
 ## Verificación
 
-`npm run typecheck` · `npm run lint` · `npm test` · `npm run build`. Para la UI: `npm run dev` (configuración `vtv-cordoba` en `.claude/launch.json`).
+`npm run typecheck` · `npm run lint` · `npm test` · `npm run build`. Para la UI: `npm run dev` (configuración `vtv-cordoba` en `.claude/launch.json`, conectada a Supabase vía `.env.local`).
 
 Pendientes y decisiones: `docs/pendientes.md`, `docs/decisiones.md`.
