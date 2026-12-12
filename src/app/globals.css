@@ -1,0 +1,156 @@
+@import "tailwindcss";
+
+/*
+ * Sistema de diseño · VTV Córdoba
+ * Identidad PROVISORIA: para aplicar la marca definitiva alcanza con cambiar
+ * los tokens --brand-* (y el nombre/logo en src/config/brand.ts).
+ */
+:root {
+  /* Marca (provisoria): azul petróleo */
+  --brand-600: #0e5a73;
+  --brand-700: #0b4a5f;
+  --brand-800: #093b4c;
+  --brand-50: #eaf3f6;
+  --brand-100: #d3e6ec;
+
+  /* Neutros cálidos (papel / tinta) */
+  --ink-950: #16181b;
+  --ink-900: #1f2226;
+  --ink-700: #3d4248;
+  --ink-600: #545a61;
+  --ink-500: #6b7178;
+  --ink-400: #8c9197;
+  --line-300: #d4d4cd;
+  --line-200: #e3e3dd;
+  --line-100: #ecece7;
+  --paper-50: #f6f6f3;
+  --paper-0: #ffffff;
+
+  /* Estados de negocio */
+  --ok-700: #1b6b43;
+  --ok-50: #e7f3ec;
+  --warn-700: #8a5600;
+  --warn-50: #fbf1dc;
+  --bad-700: #ad2318;
+  --bad-50: #fbeae8;
+  --info-700: #2c4f86;
+  --info-50: #e9eef7;
+}
+
+@theme inline {
+  --font-sans: var(--font-plex-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
+
+  --color-brand: var(--brand-600);
+  --color-brand-strong: var(--brand-700);
+  --color-brand-deep: var(--brand-800);
+  --color-brand-soft: var(--brand-50);
+  --color-brand-tint: var(--brand-100);
+
+  --color-ink: var(--ink-950);
+  --color-ink-2: var(--ink-900);
+  --color-ink-muted: var(--ink-600);
+  --color-ink-subtle: var(--ink-500);
+  --color-ink-faint: var(--ink-400);
+  --color-ink-soft: var(--ink-700);
+
+  --color-line-strong: var(--line-300);
+  --color-line: var(--line-200);
+  --color-line-soft: var(--line-100);
+  --color-canvas: var(--paper-50);
+  --color-surface: var(--paper-0);
+
+  --color-ok: var(--ok-700);
+  --color-ok-soft: var(--ok-50);
+  --color-warn: var(--warn-700);
+  --color-warn-mark: #c98a12;
+  --color-warn-soft: var(--warn-50);
+  --color-bad: var(--bad-700);
+  --color-bad-soft: var(--bad-50);
+  --color-info: var(--info-700);
+  --color-info-soft: var(--info-50);
+
+  /* Serie categórica para gráficos: orden fijo, validada (croma, CVD,
+     contraste) con el validador de la skill dataviz sobre #ffffff. */
+  --color-chart-1: #006a94;
+  --color-chart-2: #c27a10;
+  --color-chart-3: #7a55a8;
+  --color-chart-4: #0f9b7e;
+
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+
+  --shadow-pop: 0 1px 2px rgb(22 24 27 / 0.06), 0 8px 24px -6px rgb(22 24 27 / 0.16);
+  --shadow-card: 0 1px 0 rgb(22 24 27 / 0.03);
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    background: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 0.875rem;
+    line-height: 1.45;
+    font-feature-settings: "tnum" 0;
+    -webkit-font-smoothing: antialiased;
+  }
+  /* Cifras siempre tabulares: importes y cantidades alineados en columnas */
+  .num,
+  td,
+  [data-num] {
+    font-variant-numeric: tabular-nums;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: var(--brand-100);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer components {
+  .kbd {
+    @apply inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-[3px] border border-line-strong bg-surface px-1 font-mono text-[10.5px] font-medium text-ink-subtle;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 6px) scale(0.98);
+  }
+}
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: white;
+  }
+}

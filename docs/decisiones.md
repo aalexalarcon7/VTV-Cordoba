@@ -1,0 +1,18 @@
+# Registro de decisiones
+
+| # | Decisión | Motivo |
+|---|---|---|
+| D-01 | Toda la lógica de negocio en RPC Postgres (`SECURITY DEFINER`) y sin escritura directa a tablas | Consistencia y permisos garantizados en la base, aunque se llame desde fuera de la app. Transacciones atómicas. |
+| D-02 | Modo demostración con PGlite ejecutando las mismas migraciones | Permite evaluar y probar sin conectar servicios externos (requisito de la etapa 1). Las pruebas ejercitan el SQL real, RLS incluido. |
+| D-03 | Importes en centavos `bigint` | Evita errores de redondeo. |
+| D-04 | `cacheComponents` desactivado en `next.config.ts` | La app es interna y casi todo depende de la sesión. El renderizado dinámico es más simple y predecible. Se puede revisar más adelante. |
+| D-05 | Estados como `text` + `CHECK` en lugar de enums de Postgres | Se pueden agregar estados con una migración simple, sin el `ALTER TYPE` bloqueante. |
+| D-06 | Libros inmutables con asientos compensatorios | Trazabilidad completa. Nunca se modifica un importe sin dejar registro. |
+| D-07 | Tarifas versionadas de solo inserción + snapshot en la verificación | Los cambios de precio no alteran operaciones pasadas, y no se permite crear tarifas retroactivas. |
+| D-08 | Reglas de negocio en `app_settings` con marca `is_pending` | No hay plazos, costos ni condiciones fijados en el código. Lo no definido queda visible como pendiente. |
+| D-09 | Plantillas de documentos como layout JSON en mm, versionadas | La planta aún no definió sus formatos. Se incorporan sin desarrollo y queda historial de versiones. |
+| D-10 | Cobro posterior a la inspección en un único paso "Cobrar y emitir" | Así está definido el flujo. Una sola operación atómica minimiza clics y estados inconsistentes. |
+| D-11 | Sin librería de gráficos ni de componentes pesada | Menos dependencias y bundle chico. Los gráficos necesarios son simples. Se usa Radix (unificado) solo para diálogos y menús accesibles. |
+| D-12 | Fecha operativa (`business_date`) calculada en la base con la zona horaria configurada | Evita desfasajes de medianoche y depender del reloj del cliente. |
+| D-13 | Sesión demo con cookie firmada (HMAC) y modo demo bloqueado en producción de Vercel | Evita que la demo quede expuesta por accidente en un despliegue real. |
+| D-14 | Cada verificación tiene como máximo una reinspección (índice único parcial) | Trazabilidad clara: origen → reinspección. Para otra instancia se ingresa una verificación nueva. |
