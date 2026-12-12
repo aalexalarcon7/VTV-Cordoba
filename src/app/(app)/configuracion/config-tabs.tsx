@@ -10,6 +10,7 @@ const TABS = [
   { href: "/configuracion/lineas", label: "Líneas" },
   { href: "/configuracion/defectos", label: "Defectos" },
   { href: "/configuracion/documentos", label: "Documentación" },
+  { href: "/configuracion/finanzas", label: "Finanzas" },
 ];
 
 export function ConfigTabs() {

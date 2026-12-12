@@ -14,8 +14,9 @@
 | Gastos | Real | Alta, anulación con reverso de caja y filtros. |
 | Tarifas | Real | Consulta y alta de valores con vigencia futura. Las categorías se administran en Configuración. |
 | Usuarios | Parcial | Cambio de rol y activación. El alta con invitación requiere Supabase (servicio en el servidor). |
-| Configuración | Real | Categorías, líneas, defectos, lotes de numeración, reglas de emisión y formatos versionados con vista previa. Los parámetros generales se editan como JSON técnico (faltan formularios específicos). |
-| Cuentas corrientes, Pagos y vencimientos, Reportes, Histórico, Empleados, Asistencia, Sueldos, Recordatorios | Prototipo | Modelo de datos y permisos listos. Falta la interfaz. |
+| Configuración | Real | Categorías, líneas, defectos, lotes de numeración, reglas de emisión, formatos versionados con vista previa, categorías de gasto y cuentas bancarias. Los parámetros generales se editan como JSON técnico (faltan formularios específicos). |
+| Cuentas corrientes | Parcial | Alta y edición de cuentas con límite de crédito, saldo y último movimiento. Faltan el registro de pagos, el estado de cuenta y las alertas de mora. |
+| Pagos y vencimientos, Reportes, Histórico, Empleados, Asistencia, Sueldos, Recordatorios | Prototipo | Modelo de datos y permisos listos. Falta la interfaz. |
 
 ## Datos de negocio a definir por la planta
 

@@ -12,7 +12,7 @@ import { cn } from "@/lib/format";
 export type FieldDef = {
   name: string;
   label: string;
-  type?: "text" | "number" | "textarea" | "checkbox";
+  type?: "text" | "number" | "money" | "textarea" | "checkbox";
   required?: boolean;
   hint?: string;
   placeholder?: string;
@@ -121,10 +121,10 @@ export function EntityDialog({
                       {...p}
                       value={String(values[f.name] ?? "")}
                       onChange={(e) => set(f.name, e.target.value)}
-                      inputMode={f.type === "number" ? "numeric" : undefined}
+                      inputMode={f.type === "number" ? "numeric" : f.type === "money" ? "decimal" : undefined}
                       placeholder={f.placeholder}
                       autoComplete="off"
-                      className={cn(f.mono && "font-mono uppercase", f.type === "number" && "num")}
+                      className={cn(f.mono && "font-mono uppercase", f.type === "number" && "num", f.type === "money" && "num text-right")}
                     />
                   )
                 }

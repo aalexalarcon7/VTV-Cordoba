@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Receipt } from "lucide-react";
 import { can, requirePermission } from "@/server/auth/session";
 import { rpc } from "@/server/rpc";
-import { Badge, Card, EmptyState, PageHeader } from "@/components/ui/display";
+import { Alert, Badge, Card, EmptyState, PageHeader } from "@/components/ui/display";
 import { DataTable, FilterBar, FilterField, Pagination, filterControl } from "@/components/ui/data-table";
 import { cn, formatDate, formatMoney } from "@/lib/format";
 import type { Catalog } from "../verificaciones/types";
@@ -31,8 +32,25 @@ export default async function ExpensesPage({ searchParams }: PageProps<"/gastos"
       <PageHeader
         title="Gastos"
         description={`${formatDate(data.from)} al ${formatDate(data.to)} · total vigente ${formatMoney(data.sum_cents)}`}
-        actions={can(session, "gastos.registrar") && <NewExpenseButton categories={data.categories} methods={methods} today={session.business_date} />}
+        actions={can(session, "gastos.registrar") && data.categories.length > 0 && <NewExpenseButton categories={data.categories} methods={methods} today={session.business_date} />}
       />
+      {data.categories.length === 0 && (
+        <div className="mb-4">
+          <Alert
+            tone="warn"
+            title="No hay categorías de gasto"
+            action={
+              can(session, "configuracion.gestionar") ? (
+                <Link href="/configuracion/finanzas" className="shrink-0 text-sm font-medium text-warn underline-offset-2 hover:underline">
+                  Configurar
+                </Link>
+              ) : undefined
+            }
+          >
+            Hace falta al menos una para registrar gastos.
+          </Alert>
+        </div>
+      )}
       <Card>
         <FilterBar action="/gastos" resetHref="/gastos">
           <FilterField label="Desde">

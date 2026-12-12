@@ -52,6 +52,11 @@ export type RpcName =
   | "document_rule_set"
   | "document_template_create"
   | "document_template_activate"
+  | "finance_catalog_get"
+  | "customer_accounts_list"
+  | "expense_category_save"
+  | "bank_account_save"
+  | "customer_account_save"
   | "period_close_month"
   | "dashboard_summary";
 

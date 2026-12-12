@@ -27,6 +27,35 @@ const layout = {
   ],
 };
 
+describe("base vacía (proyecto recién creado)", () => {
+  // Claves que las pantallas recorren como listas: nunca deben llegar nulas.
+  const LIST_KEYS = new Set([
+    "rows", "categories", "lines", "defects", "inspectors", "payment_methods", "customer_accounts", "bank_accounts",
+    "series", "templates", "kinds", "rules", "boxes", "movements", "income_by_method", "pending_handovers", "alerts",
+    "history", "scheduled", "plans", "by_category", "by_method", "by_result", "expense_categories",
+  ]);
+  function nullLists(value: Json, path = "$"): string[] {
+    if (Array.isArray(value)) return value.flatMap((v, i) => nullLists(v, `${path}[${i}]`));
+    if (value && typeof value === "object")
+      return Object.entries(value).flatMap(([k, v]) => (LIST_KEYS.has(k) && v === null ? [`${path}.${k}`] : nullLists(v, `${path}.${k}`)));
+    return [];
+  }
+
+  it("ninguna pantalla recibe listas nulas", async () => {
+    const calls: [string, Json][] = [
+      ["dashboard_summary", {}], ["cash_overview", {}], ["documents_overview", {}], ["expenses_list", {}],
+      ["inspections_list", { scope: "dia" }], ["inspections_list", { scope: "todas" }], ["inspections_pending", {}],
+      ["reinspections_list", { filter: "pendientes" }], ["tariffs_overview", {}], ["settings_list", {}], ["users_list", {}],
+      ["inspection_catalog", {}], ["catalog_admin_overview", {}], ["document_config_get", {}],
+      ["finance_catalog_get", {}], ["customer_accounts_list", {}],
+    ];
+    const problems: string[] = [];
+    for (const [fn, params] of calls) problems.push(...nullLists(await rpc(db, "jefe", fn, params), fn));
+    expect(problems).toEqual([]);
+    expect(await rpc(db, "jefe", "customer_accounts_list")).toEqual([]);
+  });
+});
+
 describe("administración de catálogos", () => {
   it("solo el jefe administra; gerente consulta y trabajador no accede", async () => {
     await expectCode(rpc(db, "gerente", "category_save", { code: "AUTO", name: "Auto" }), "SIN_PERMISO");
@@ -110,5 +139,66 @@ describe("administración de catálogos", () => {
       lines: [{ method_id: cash, amount_cents: 2500000 }],
     });
     expect(fin.documents.map((d: Json) => d.full_number)).toEqual(["OB-000001"]);
+  });
+});
+
+describe("catálogos financieros", () => {
+  it("permisos: el jefe configura, el gerente gestiona cuentas corrientes, el trabajador no accede", async () => {
+    await expectCode(rpc(db, "gerente", "expense_category_save", { name: "Luz" }), "SIN_PERMISO");
+    await expectCode(rpc(db, "gerente", "bank_account_save", { name: "Banco" }), "SIN_PERMISO");
+    await expectCode(rpc(db, "trabajador", "customer_account_save", { name: "Flota" }), "SIN_PERMISO");
+    await expectCode(rpc(db, "trabajador", "customer_accounts_list"), "SIN_PERMISO");
+    await expectCode(rpc(db, "trabajador", "finance_catalog_get"), "SIN_PERMISO");
+    const acc = await rpc(db, "gerente", "customer_account_save", { name: "Flota Ejemplo SA", credit_limit_cents: 3000000 });
+    expect(acc.credit_limit_cents).toBe(3000000);
+  });
+
+  it("genera el código de la categoría y evita duplicados equivalentes", async () => {
+    const cat = await rpc(db, "jefe", "expense_category_save", { name: "Luz y Gas Ñandú" });
+    expect(cat.code).toBe("luz_y_gas_nandu");
+    await expectCode(rpc(db, "jefe", "expense_category_save", { name: "luz y gas ñandu" }), "DUPLICADO");
+    const edited = await rpc(db, "jefe", "expense_category_save", { id: cat.id, name: "Servicios", affects_profit: false });
+    expect([edited.code, edited.name, edited.affects_profit]).toEqual(["luz_y_gas_nandu", "Servicios", false]);
+    await rpc(db, "jefe", "bank_account_save", { name: "Cuenta sueldos", bank_name: "Banco", account_ref: "···· 0001" });
+    const cfg = await rpc(db, "gerente", "finance_catalog_get");
+    expect(cfg.expense_categories).toHaveLength(1);
+    expect(cfg.bank_accounts.map((b: Json) => b.name)).toEqual(["Cuenta sueldos"]);
+  });
+
+  it("con la categoría cargada se registra un gasto", async () => {
+    const cfg = await rpc(db, "jefe", "finance_catalog_get");
+    const transfer = await scalar<string>(db, "select id from payment_methods where code = 'transferencia'");
+    const exp = await rpc(db, "jefe", "expense_create", {
+      category_id: cfg.expense_categories[0].id, payment_method_id: transfer, amount_cents: 150000, description: "Factura de luz",
+    });
+    expect(exp.status).toBe("vigente");
+  });
+
+  it("el saldo y el límite de la cuenta corriente se respetan al cobrar", async () => {
+    const accounts = await rpc(db, "gerente", "customer_accounts_list");
+    const acc = accounts.find((a: Json) => a.name === "Flota Ejemplo SA");
+    expect(acc.balance_cents).toBe(0);
+    const cat = await scalar<string>(db, "select id from vehicle_categories where code = 'MOTO'");
+    const method = await scalar<string>(db, "select id from payment_methods where code = 'cuenta_corriente'");
+    const insp = await rpc(db, "trabajador", "inspection_create", {
+      plate: "AB111CD", category_id: cat, vehicle: { brand: "Marca" }, owner: { doc_number: "20333444", full_name: "Chofer" },
+    });
+    await rpc(db, "trabajador", "inspection_record_result", { id: insp.id, result: "aprobado", defects: [] });
+    await rpc(db, "trabajador", "inspection_finalize", {
+      id: insp.id, idempotency_key: randomUUID(), lines: [{ method_id: method, customer_account_id: acc.id, amount_cents: 2500000 }],
+    });
+    const after = (await rpc(db, "gerente", "customer_accounts_list", { q: "flota" }))[0];
+    expect([after.balance_cents, after.entries]).toEqual([2500000, 1]);
+
+    const insp2 = await rpc(db, "trabajador", "inspection_create", {
+      plate: "AB222CD", category_id: cat, vehicle: { brand: "Marca" }, owner: { doc_number: "20333445", full_name: "Chofer 2" },
+    });
+    await rpc(db, "trabajador", "inspection_record_result", { id: insp2.id, result: "aprobado", defects: [] });
+    await expectCode(
+      rpc(db, "trabajador", "inspection_finalize", {
+        id: insp2.id, idempotency_key: randomUUID(), lines: [{ method_id: method, customer_account_id: acc.id, amount_cents: 2500000 }],
+      }),
+      "LIMITE_CREDITO",
+    );
   });
 });

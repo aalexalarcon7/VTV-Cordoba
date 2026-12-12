@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { rpc, runAction, type ActionResult, type RpcName } from "@/server/rpc";
+import { parseMoneyToCents } from "@/lib/format";
 
 const text = (max: number) => z.string().trim().min(1, "Campo obligatorio.").max(max);
 const optText = (max: number) =>
@@ -72,4 +73,44 @@ export async function createTemplateAction(input: Values) {
 }
 export async function activateTemplateAction(input: Values) {
   return run(idSchema, "document_template_activate", input, ["/configuracion/documentos", "/documentos"]);
+}
+
+// --- Catálogos financieros -------------------------------------------------
+const expenseCategorySchema = z.object({
+  id: z.uuid().optional(),
+  name: text(80),
+  sort: optInt(0, 999, "Orden inválido."),
+  affects_profit: z.boolean(),
+  active: z.boolean(),
+});
+const bankAccountSchema = z.object({ id: z.uuid().optional(), name: text(80), bank_name: optText(80), account_ref: optText(60), active: z.boolean() });
+const customerAccountSchema = z
+  .object({
+    id: z.uuid().optional(),
+    name: text(120),
+    tax_id: optText(20),
+    phone: optText(30),
+    email: z.preprocess((v) => (typeof v === "string" && v.trim() === "" ? undefined : v), z.email("Correo inválido.").optional()),
+    credit_limit: z.preprocess((v) => (v === null || v === undefined ? "" : String(v)), z.string()),
+    notes: optText(300),
+    active: z.boolean(),
+  })
+  .transform(({ credit_limit, ...rest }, ctx) => {
+    if (credit_limit.trim() === "") return { ...rest, credit_limit_cents: undefined };
+    const cents = parseMoneyToCents(credit_limit);
+    if (cents === null) {
+      ctx.addIssue({ code: "custom", message: "Límite de crédito inválido." });
+      return z.NEVER;
+    }
+    return { ...rest, credit_limit_cents: cents };
+  });
+
+export async function saveExpenseCategoryAction(input: Values) {
+  return run(expenseCategorySchema, "expense_category_save", input, ["/configuracion/finanzas", "/gastos"]);
+}
+export async function saveBankAccountAction(input: Values) {
+  return run(bankAccountSchema, "bank_account_save", input, ["/configuracion/finanzas", "/caja"]);
+}
+export async function saveCustomerAccountAction(input: Values) {
+  return run(customerAccountSchema, "customer_account_save", input, ["/cuentas-corrientes"]);
 }
