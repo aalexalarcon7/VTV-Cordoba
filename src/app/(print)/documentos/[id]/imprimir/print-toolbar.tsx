@@ -2,32 +2,55 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Printer, X } from "lucide-react";
+import { Check, Printer, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/form";
 import { Alert, Badge } from "@/components/ui/display";
+import { printSide } from "@/lib/documents/print-side";
 import { registerPrintAction } from "@/app/(app)/documentos/actions";
 
-export function PrintToolbar(props: { id: string; title: string; subtitle: string; printCount: number; voided: boolean; canPrint: boolean; canReprint: boolean }) {
+type Side = "front" | "back";
+type Props = { id: string; title: string; subtitle: string; mode: string; hasBack: boolean; printCount: number; backPrintCount: number; voided: boolean; canPrint: boolean; canReprint: boolean };
+
+export function PrintToolbar(props: Props) {
   const router = useRouter();
-  const [open, setOpen] = useState(false);
+  const [asking, setAsking] = useState<Side | null>(null);
   const [reason, setReason] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
-  const reprint = props.printCount > 0;
+  const punch = props.mode === "punch";
 
-  function doPrint(withReason?: string) {
+  function register(side: Side, withReason?: string) {
     setError(null);
     start(async () => {
       // Se registra antes de abrir el diálogo del navegador: toda impresión queda trazada.
-      const res = await registerPrintAction({ id: props.id, reason: withReason });
+      const res = await registerPrintAction({ id: props.id, side: side === "back" ? "dorso" : "frente", reason: withReason });
       if (!res.ok) return setError(res.error);
-      setOpen(false);
-      window.print();
+      setAsking(null);
+      setReason("");
+      if (!punch) printSide(side);
       router.refresh();
     });
   }
+
+  const sideButton = (side: Side) => {
+    const reprint = (side === "back" ? props.backPrintCount : props.printCount) > 0;
+    const what = props.hasBack ? (side === "back" ? " dorso" : " frente") : "";
+    return (
+      <Button
+        variant={reprint ? "secondary" : "primary"}
+        icon={<Printer className="size-4" />}
+        loading={pending}
+        disabled={reprint ? !props.canReprint : !props.canPrint}
+        title={reprint && !props.canReprint ? "Requiere permiso de reimpresión" : undefined}
+        onClick={() => (reprint ? setAsking(side) : register(side))}
+      >
+        {reprint ? "Reimprimir" : "Imprimir"}
+        {what}
+      </Button>
+    );
+  };
 
   return (
     <div className="no-print sticky top-0 z-10 border-b border-line bg-surface">
@@ -40,15 +63,22 @@ export function PrintToolbar(props: { id: string; title: string; subtitle: strin
           <Badge tone="bad">Documento anulado</Badge>
         ) : (
           <>
-            <span className="text-xs text-ink-subtle">{reprint ? `Impreso ${props.printCount} ${props.printCount === 1 ? "vez" : "veces"}` : "Sin imprimir"}</span>
-            {reprint ? (
-              <Button variant="secondary" icon={<Printer className="size-4" />} disabled={!props.canReprint} title={props.canReprint ? undefined : "Requiere permiso de reimpresión"} onClick={() => setOpen(true)}>
-                Reimprimir
-              </Button>
+            {punch ? (
+              props.printCount > 0 ? (
+                <Badge tone="ok">Lista</Badge>
+              ) : (
+                <Button variant="primary" icon={<Check className="size-4" />} loading={pending} disabled={!props.canPrint} onClick={() => register("front")}>
+                  Ya la perforé
+                </Button>
+              )
             ) : (
-              <Button variant="primary" icon={<Printer className="size-4" />} loading={pending} disabled={!props.canPrint} onClick={() => doPrint()}>
-                Imprimir
-              </Button>
+              <>
+                {!props.hasBack && (
+                  <span className="text-xs text-ink-subtle">{props.printCount > 0 ? `Impreso ${props.printCount} ${props.printCount === 1 ? "vez" : "veces"}` : "Sin imprimir"}</span>
+                )}
+                {sideButton("front")}
+                {props.hasBack && sideButton("back")}
+              </>
             )}
           </>
         )}
@@ -62,17 +92,17 @@ export function PrintToolbar(props: { id: string; title: string; subtitle: strin
         </div>
       )}
       <Dialog
-        open={open}
-        onOpenChange={setOpen}
-        title="Reimprimir documento"
+        open={asking !== null}
+        onOpenChange={(o) => !o && setAsking(null)}
+        title={asking === "back" ? "Reimprimir el dorso" : props.hasBack ? "Reimprimir el frente" : "Reimprimir documento"}
         description="La reimpresión queda registrada con tu usuario y el motivo."
         size="sm"
         footer={
           <>
-            <Button variant="ghost" onClick={() => setOpen(false)}>
+            <Button variant="ghost" onClick={() => setAsking(null)}>
               Cancelar
             </Button>
-            <Button variant="primary" loading={pending} disabled={reason.trim().length < 3} onClick={() => doPrint(reason.trim())}>
+            <Button variant="primary" loading={pending} disabled={reason.trim().length < 3} onClick={() => asking && register(asking, reason.trim())}>
               Reimprimir
             </Button>
           </>

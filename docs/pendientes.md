@@ -9,7 +9,7 @@
 | Nueva verificación | Real | Búsqueda por dominio, autocompletado, reinspección, consentimiento de WhatsApp. |
 | Detalle de verificación | Real | Resultado (atajos 1/2/3), defectos, cobro simple o mixto, documentos, anulación, trazabilidad. |
 | Autos del día / Mis pendientes / Historial / Reinspecciones | Real | Paginación y filtros en el servidor. |
-| Obleas y formularios | Real | Emisión, impresión, reimpresión con motivo y anulación con reemisión. Los formatos se editan como JSON con vista previa (falta un editor visual de arrastrar y soltar). |
+| Obleas y formularios | Real | Certificado preimpreso (frente con los datos, dorso con la foto), hoja de prueba y ajuste de la impresora; oblea preimpresa que se perfora. Reimpresión con motivo y anulación con reemisión. Falta: medir el papel real, corregir datos de una verificación ya cargada y confirmar el texto legal del dorso. |
 | Caja | Real | Jornada con cierre y arqueo, resumen semanal, acreditación manual de transferencias y tarjetas, entregas de efectivo y rendiciones de caja chica. Falta importar el extracto bancario (depende del formato del banco). |
 | Gastos | Real | Alta, anulación con reverso de caja y filtros. |
 | Tarifas | Real | Consulta y alta de valores con vigencia futura. Las categorías se administran en Configuración. |
@@ -46,5 +46,5 @@ Hoy figuran como **pendientes** en Configuración o usan valores de demostració
 - Envío automático de invitaciones por correo (requiere un servidor SMTP propio; hoy el jefe comparte el enlace).
 - Supabase Storage para fotos de inspección y comprobantes de transferencias.
 - Editor visual (arrastrar y soltar) de formatos de documentos.
-- Pruebas end-to-end con Playwright del flujo completo (hoy: 87 pruebas automáticas, casi todas de base de datos, y verificación manual en el navegador).
+- Pruebas end-to-end con Playwright del flujo completo (hoy: 94 pruebas automáticas, casi todas de base de datos, y verificación manual en el navegador).
 - Despliegue en Vercel (no realizado por indicación).

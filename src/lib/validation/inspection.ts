@@ -25,6 +25,10 @@ export const createInspectionSchema = z
       year: z.preprocess((v) => (v === "" || v === null ? undefined : Number(v)), z.number().int().min(1900).max(2100).optional()),
       chassis_number: optional(z.string().max(40)),
       engine_number: optional(z.string().max(40)),
+      engine_brand: optional(z.string().max(60)),
+      body_brand: optional(z.string().max(60)),
+      body_type: optional(z.string().max(60)),
+      fuel: optional(z.string().max(30)),
     }),
     owner: z.object({
       doc_type: z.enum(["DNI", "CUIT", "CUIL", "PASAPORTE", "OTRO"]),
@@ -40,7 +44,15 @@ export const createInspectionSchema = z
       email: optional(z.email("Correo inválido.")),
       address: optional(z.string().max(160)),
       city: optional(z.string().max(80)),
+      province: optional(z.string().max(80)),
+      postal_code: optional(z.string().max(10)),
     }),
+    driver: z
+      .object({
+        full_name: z.string().trim().min(2, "Ingresá el nombre de quien trae el vehículo.").max(120),
+        doc_number: z.string().trim().min(4, "Documento inválido.").max(20, "Documento inválido."),
+      })
+      .optional(),
   })
   .superRefine((v, ctx) => {
     if (v.kind === "inicial" && !v.category_id) ctx.addIssue({ code: "custom", path: ["category_id"], message: "Seleccioná la categoría." });

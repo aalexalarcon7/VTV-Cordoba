@@ -94,52 +94,114 @@ join public.expense_categories c on c.code = v.code;
 
 -- Documentación: series de numeración y formatos provisorios.
 insert into public.document_series (kind_id, code, prefix, pad_length, range_start, range_end, next_number)
-select id, 'DEMO-' || upper(code), case code when 'oblea' then 'OB-' else 'FV-' end, 6, 1,
+select id, 'DEMO-' || upper(code), '', case code when 'oblea' then 7 else 8 end, 1,
        case code when 'oblea' then 400 else 2000 end, 1
 from public.document_kinds;
 
 insert into public.document_rules (result, kind_id)
 select r.result, k.id from public.document_kinds k
-join (values ('aprobado', 'oblea'), ('aprobado', 'formulario'), ('condicional', 'formulario'), ('rechazado', 'formulario'))
+join (values ('aprobado', 'oblea'), ('aprobado', 'formulario'))
   as r(result, kind) on r.kind = k.code;
 
 insert into public.document_templates (kind_id, version, name, status, layout)
-select id, 1, 'Oblea provisoria', 'activa', '{
-  "page": {"width_mm": 90, "height_mm": 90, "margin_mm": 4, "shape": "circle"},
-  "elements": [
-    {"type": "text", "x": 0, "y": 12, "w": 90, "text": "{plant.nombre}", "size": 7, "align": "center", "weight": "600"},
-    {"type": "text", "x": 0, "y": 22, "w": 90, "text": "VERIFICACIÓN TÉCNICA", "size": 8, "align": "center", "weight": "700"},
-    {"type": "field", "x": 0, "y": 34, "w": 90, "path": "vehicle.plate", "format": "plate", "size": 20, "align": "center", "weight": "800"},
-    {"type": "field", "x": 0, "y": 50, "w": 90, "label": "Vence", "path": "inspection.valid_until", "format": "month_year", "size": 11, "align": "center", "weight": "700"},
-    {"type": "number", "x": 0, "y": 66, "w": 90, "size": 8, "align": "center"}
-  ]}'::jsonb
+select id, 1, 'Oblea para perforar', 'activa', '{"page": {"width_mm": 100, "height_mm": 58, "mode": "punch"}, "elements": []}'::jsonb
 from public.document_kinds where code = 'oblea';
 
+-- Copia de src/lib/documents/certificate-layout.json (una prueba verifica que coincidan).
 insert into public.document_templates (kind_id, version, name, status, layout)
-select id, 1, 'Formulario provisorio', 'activa', '{
-  "page": {"width_mm": 210, "height_mm": 297, "margin_mm": 14},
+select id, 1, 'Certificado preimpreso', 'activa', '{
+  "page": {"width_mm": 210, "height_mm": 148, "mode": "preprinted"},
   "elements": [
-    {"type": "text", "x": 14, "y": 14, "w": 120, "text": "{plant.nombre}", "size": 13, "weight": "700"},
-    {"type": "text", "x": 14, "y": 21, "w": 120, "text": "Informe de verificación técnica vehicular", "size": 10},
-    {"type": "number", "x": 136, "y": 14, "w": 60, "size": 12, "align": "right", "label": "Formulario N°"},
-    {"type": "box", "x": 14, "y": 32, "w": 182, "h": 0.3},
-    {"type": "field", "x": 14, "y": 40, "w": 60, "label": "Dominio", "path": "vehicle.plate", "format": "plate", "size": 14, "weight": "700"},
-    {"type": "field", "x": 78, "y": 40, "w": 60, "label": "Verificación N°", "path": "inspection.number", "size": 11},
-    {"type": "field", "x": 142, "y": 40, "w": 54, "label": "Fecha", "path": "inspection.business_date", "format": "date", "size": 11},
-    {"type": "field", "x": 14, "y": 56, "w": 90, "label": "Marca y modelo", "path": "vehicle.brand|vehicle.model", "size": 11},
-    {"type": "field", "x": 108, "y": 56, "w": 88, "label": "Categoría", "path": "category.name", "size": 11},
-    {"type": "field", "x": 14, "y": 72, "w": 90, "label": "Chasis", "path": "vehicle.chassis_number", "size": 10},
-    {"type": "field", "x": 108, "y": 72, "w": 88, "label": "Motor", "path": "vehicle.engine_number", "size": 10},
-    {"type": "field", "x": 14, "y": 88, "w": 90, "label": "Titular", "path": "owner.full_name", "size": 11},
-    {"type": "field", "x": 108, "y": 88, "w": 88, "label": "Documento", "path": "owner.doc_type|owner.doc_number", "size": 11},
-    {"type": "box", "x": 14, "y": 102, "w": 182, "h": 0.3},
-    {"type": "field", "x": 14, "y": 110, "w": 60, "label": "Resultado", "path": "inspection.result", "format": "result", "size": 16, "weight": "800"},
-    {"type": "field", "x": 78, "y": 110, "w": 60, "label": "Vigencia hasta", "path": "inspection.valid_until", "format": "date", "size": 11},
-    {"type": "field", "x": 142, "y": 110, "w": 54, "label": "Reinspección hasta", "path": "inspection.reinspection_deadline", "format": "date", "size": 11},
-    {"type": "list", "x": 14, "y": 130, "w": 182, "label": "Defectos y observaciones", "path": "defects", "size": 10},
-    {"type": "field", "x": 14, "y": 250, "w": 90, "label": "Inspector", "path": "inspector.full_name", "size": 10},
-    {"type": "text", "x": 14, "y": 280, "w": 182, "text": "Formato provisorio — pendiente de definición por la planta", "size": 7, "align": "center"}
-  ]}'::jsonb
+    {"type": "text", "x": 7, "y": 8, "w": 110, "text": "Papel preimpreso (guía en pantalla, no se imprime)", "size": 7, "guide": true},
+    {"type": "text", "x": 150, "y": 24, "w": 18, "text": "N° del papel", "size": 6, "guide": true},
+    {"type": "number", "x": 168, "y": 22.5, "w": 36, "size": 11, "guide": true},
+    {"type": "box", "x": 6, "y": 6, "w": 200, "h": 0.2, "guide": true},
+    {"type": "box", "x": 6, "y": 29, "w": 200, "h": 0.2, "guide": true},
+    {"type": "box", "x": 6, "y": 37, "w": 200, "h": 0.2, "guide": true},
+    {"type": "box", "x": 6, "y": 45, "w": 200, "h": 0.2, "guide": true},
+    {"type": "box", "x": 6, "y": 53, "w": 200, "h": 0.2, "guide": true},
+    {"type": "box", "x": 6, "y": 58, "w": 200, "h": 0.2, "guide": true},
+    {"type": "box", "x": 6, "y": 67, "w": 200, "h": 0.2, "guide": true},
+    {"type": "box", "x": 6, "y": 71, "w": 200, "h": 0.2, "guide": true},
+    {"type": "box", "x": 6, "y": 80, "w": 200, "h": 0.2, "guide": true},
+    {"type": "box", "x": 6, "y": 84, "w": 200, "h": 0.2, "guide": true},
+    {"type": "box", "x": 6, "y": 93, "w": 200, "h": 0.2, "guide": true},
+    {"type": "box", "x": 6, "y": 97, "w": 200, "h": 0.2, "guide": true},
+    {"type": "box", "x": 6, "y": 110, "w": 200, "h": 0.2, "guide": true},
+    {"type": "box", "x": 6, "y": 116, "w": 200, "h": 0.2, "guide": true},
+    {"type": "box", "x": 6, "y": 141.8, "w": 200, "h": 0.2, "guide": true},
+    {"type": "box", "x": 6, "y": 6, "w": 0.2, "h": 136, "guide": true},
+    {"type": "box", "x": 206, "y": 6, "w": 0.2, "h": 136, "guide": true},
+    {"type": "box", "x": 154, "y": 37, "w": 0.2, "h": 8, "guide": true},
+    {"type": "box", "x": 118, "y": 45, "w": 0.2, "h": 8, "guide": true},
+    {"type": "box", "x": 72, "y": 58, "w": 0.2, "h": 9, "guide": true},
+    {"type": "box", "x": 130, "y": 58, "w": 0.2, "h": 9, "guide": true},
+    {"type": "box", "x": 180, "y": 58, "w": 0.2, "h": 9, "guide": true},
+    {"type": "box", "x": 72, "y": 71, "w": 0.2, "h": 9, "guide": true},
+    {"type": "box", "x": 149, "y": 71, "w": 0.2, "h": 9, "guide": true},
+    {"type": "box", "x": 72, "y": 84, "w": 0.2, "h": 9, "guide": true},
+    {"type": "box", "x": 149, "y": 84, "w": 0.2, "h": 9, "guide": true},
+    {"type": "box", "x": 72, "y": 97, "w": 0.2, "h": 13, "guide": true},
+    {"type": "box", "x": 137, "y": 97, "w": 0.2, "h": 13, "guide": true},
+    {"type": "text", "x": 7.5, "y": 31.5, "w": 60, "text": "TITULAR", "size": 5.5, "guide": true},
+    {"type": "text", "x": 7.5, "y": 39.5, "w": 60, "text": "DOMICILIO", "size": 5.5, "guide": true},
+    {"type": "text", "x": 155.5, "y": 39.5, "w": 12, "text": "DOC. N°", "size": 5.5, "guide": true},
+    {"type": "text", "x": 7.5, "y": 47.5, "w": 60, "text": "PROVINCIA", "size": 5.5, "guide": true},
+    {"type": "text", "x": 119.5, "y": 47.5, "w": 16, "text": "LOCALIDAD", "size": 5.5, "guide": true},
+    {"type": "text", "x": 119.5, "y": 54, "w": 18, "text": "COD. POSTAL", "size": 5.5, "guide": true},
+    {"type": "text", "x": 74, "y": 54, "w": 44, "text": "IDENTIFICACIÓN DEL VEHÍCULO", "size": 6, "guide": true},
+    {"type": "text", "x": 7.5, "y": 61, "w": 60, "text": "DOMINIO", "size": 5.5, "guide": true},
+    {"type": "text", "x": 73.5, "y": 61, "w": 12, "text": "MARCA", "size": 5.5, "guide": true},
+    {"type": "text", "x": 131, "y": 61, "w": 12, "text": "MODELO", "size": 5.5, "guide": true},
+    {"type": "text", "x": 181, "y": 58.5, "w": 10, "text": "AÑO", "size": 5.5, "guide": true},
+    {"type": "text", "x": 6, "y": 67.6, "w": 200, "text": "MOTOR", "size": 6, "guide": true, "align": "center"},
+    {"type": "text", "x": 7.5, "y": 74, "w": 60, "text": "MARCA", "size": 5.5, "guide": true},
+    {"type": "text", "x": 73.5, "y": 74, "w": 8, "text": "N°", "size": 5.5, "guide": true},
+    {"type": "text", "x": 150.5, "y": 74, "w": 10, "text": "COMB.", "size": 5.5, "guide": true},
+    {"type": "text", "x": 6, "y": 80.6, "w": 200, "text": "CARROCERÍA", "size": 6, "guide": true, "align": "center"},
+    {"type": "text", "x": 7.5, "y": 87, "w": 60, "text": "MARCA", "size": 5.5, "guide": true},
+    {"type": "text", "x": 73.5, "y": 87, "w": 8, "text": "N°", "size": 5.5, "guide": true},
+    {"type": "text", "x": 150.5, "y": 87, "w": 8, "text": "TIPO", "size": 5.5, "guide": true},
+    {"type": "text", "x": 6, "y": 93.6, "w": 200, "text": "OBLEA · VENCIMIENTO · CENTRO DE REVISIÓN", "size": 6, "guide": true, "align": "center"},
+    {"type": "text", "x": 7.5, "y": 101.5, "w": 60, "text": "OBLEA N°", "size": 5.5, "guide": true},
+    {"type": "text", "x": 73.5, "y": 101.5, "w": 30, "text": "FECHA REVISIÓN", "size": 5.5, "guide": true},
+    {"type": "text", "x": 138.5, "y": 101.5, "w": 32, "text": "FECHA DE VENCIMIENTO", "size": 5.5, "guide": true},
+    {"type": "text", "x": 7.5, "y": 112, "w": 60, "text": "CENTRO DE REVISIÓN", "size": 5.5, "guide": true},
+    {"type": "text", "x": 7.5, "y": 120.5, "w": 60, "text": "USUARIO", "size": 5.5, "guide": true},
+    {"type": "text", "x": 7.5, "y": 127.5, "w": 60, "text": "DOCUMENTO", "size": 5.5, "guide": true},
+    {"type": "text", "x": 7.5, "y": 135, "w": 60, "text": "FIRMA", "size": 5.5, "guide": true},
+    {"type": "text", "x": 130, "y": 136, "w": 70, "text": "FIRMA Y SELLO DEL DIRECTOR TÉCNICO", "size": 5.5, "guide": true},
+    {"type": "field", "name": "Titular", "x": 28.5, "y": 29.8, "w": 120, "path": "owner.full_name", "size": 11, "font": "serif", "upper": true},
+    {"type": "field", "name": "Domicilio", "x": 31.5, "y": 38.4, "w": 118, "path": "owner.address", "size": 10, "font": "serif", "upper": true},
+    {"type": "field", "name": "Documento del titular", "x": 167, "y": 38.4, "w": 37, "path": "owner.doc_number", "size": 10, "font": "serif", "format": "doc"},
+    {"type": "field", "name": "Provincia", "x": 31.5, "y": 46.9, "w": 82, "path": "owner.province", "size": 10, "font": "serif", "upper": true},
+    {"type": "field", "name": "Localidad", "x": 137, "y": 45.4, "w": 67, "path": "owner.city", "size": 10, "font": "serif", "upper": true},
+    {"type": "field", "name": "Código postal", "x": 141, "y": 53.4, "w": 40, "path": "owner.postal_code", "size": 9, "font": "serif"},
+    {"type": "field", "name": "Dominio", "x": 32.5, "y": 59.6, "w": 38, "path": "vehicle.plate", "size": 12, "font": "serif", "weight": "700", "format": "plain"},
+    {"type": "field", "name": "Marca del vehículo", "x": 87, "y": 60.3, "w": 42, "path": "vehicle.brand", "size": 10, "font": "serif", "upper": true},
+    {"type": "field", "name": "Modelo", "x": 142.5, "y": 58.6, "w": 37, "path": "vehicle.model", "size": 8.5, "font": "serif", "upper": true},
+    {"type": "field", "name": "Año", "x": 188, "y": 60.3, "w": 16, "path": "vehicle.year", "size": 10, "font": "serif"},
+    {"type": "field", "name": "Marca del motor", "x": 30.5, "y": 73.3, "w": 40, "path": "vehicle.engine_brand", "size": 10, "font": "serif", "upper": true},
+    {"type": "field", "name": "Número de motor", "x": 85.5, "y": 73.3, "w": 62, "path": "vehicle.engine_number", "size": 10, "font": "serif"},
+    {"type": "field", "name": "Combustible", "x": 161.5, "y": 73.3, "w": 43, "path": "vehicle.fuel", "size": 10, "font": "serif", "upper": true},
+    {"type": "field", "name": "Marca de la carrocería", "x": 32.5, "y": 86.3, "w": 38, "path": "vehicle.body_brand", "size": 10, "font": "serif", "upper": true},
+    {"type": "field", "name": "Número de chasis", "x": 85, "y": 86.3, "w": 62, "path": "vehicle.chassis_number", "size": 10, "font": "serif"},
+    {"type": "field", "name": "Tipo de carrocería", "x": 158.5, "y": 86.3, "w": 46, "path": "vehicle.body_type", "size": 10, "font": "serif", "upper": true},
+    {"type": "field", "name": "Número de oblea", "x": 35.5, "y": 100.6, "w": 35, "path": "documents.oblea", "size": 10, "font": "serif"},
+    {"type": "field", "name": "Fecha de revisión", "x": 106, "y": 100.6, "w": 30, "path": "inspection.business_date", "size": 10, "font": "serif", "format": "date_dash"},
+    {"type": "field", "name": "Fecha de vencimiento", "x": 172, "y": 100.2, "w": 33, "path": "inspection.valid_until", "size": 11, "font": "serif", "weight": "700", "format": "date_dash"},
+    {"type": "field", "name": "Usuario", "x": 40, "y": 119, "w": 90, "path": "driver.full_name", "size": 11, "font": "serif", "upper": true},
+    {"type": "field", "name": "Documento del usuario", "x": 39.5, "y": 126, "w": 60, "path": "driver.doc_number", "size": 10, "font": "serif", "format": "doc"}
+  ],
+  "back": [
+    {"type": "photo", "name": "Foto del vehículo", "x": 48, "y": 10, "w": 95, "h": 64},
+    {"type": "text", "name": "Texto de validez", "x": 22, "y": 74, "w": 64, "text": "VÁLIDO EN CUALQUIER JURISDICCIÓN DEL PAÍS, EN USO PARTICULAR. LEY 24449", "size": 8.5, "weight": "700", "align": "center", "rotate": -90, "font": "serif"},
+    {"type": "text", "name": "Nombre de la planta", "x": 10, "y": 77, "w": 190, "text": "{plant.nombre}", "size": 11, "align": "center", "upper": true, "font": "serif"},
+    {"type": "text", "name": "Fecha y dominio", "x": 10, "y": 86, "w": 190, "text": "FECHA REVISIÓN {inspection.business_date:date_dash}   DOMINIO {vehicle.plate:plain}", "size": 11, "align": "center", "font": "serif"},
+    {"type": "text", "name": "Título de observación", "x": 8, "y": 96, "w": 60, "text": "OBSERVACIÓN:", "size": 10, "font": "serif"},
+    {"type": "field", "name": "Observación", "x": 8, "y": 102, "w": 194, "path": "inspection.observations", "size": 9, "font": "serif", "empty": "S/N"}
+  ]
+}'::jsonb
 from public.document_kinds where code = 'formulario';
 
 -- -----------------------------------------------------------------------------
@@ -306,8 +368,10 @@ begin
   perform set_config('request.jwt.claims', v_worker, true);
 
   v_r := public.inspection_create(jsonb_build_object('plate', 'AE482KD', 'category_id', v_auto, 'line_id', v_line1,
-           'vehicle', jsonb_build_object('brand', 'Fiat', 'model', 'Cronos', 'year', 2021, 'chassis_number', '8AP359A1XMU123456', 'engine_number', '55282328'),
-           'owner', jsonb_build_object('doc_number', '30111222', 'full_name', 'Gabriela Ortiz', 'phone', '3515123456'),
+           'vehicle', jsonb_build_object('brand', 'Fiat', 'model', 'Cronos', 'year', 2021, 'chassis_number', '8AP359A1XMU123456', 'engine_number', '55282328',
+                                          'fuel', 'Nafta', 'body_type', 'Sedán 4 puertas'),
+           'owner', jsonb_build_object('doc_number', '30111222', 'full_name', 'Gabriela Ortiz', 'phone', '3515123456',
+                                        'address', 'Calle de ejemplo 123', 'city', 'Córdoba', 'province', 'Córdoba', 'postal_code', '5000'),
            'whatsapp_consent', true));
   perform public.inspection_record_result(jsonb_build_object('id', v_r ->> 'id', 'result', 'aprobado'));
   perform public.inspection_finalize(jsonb_build_object('id', v_r ->> 'id', 'idempotency_key', gen_random_uuid(),

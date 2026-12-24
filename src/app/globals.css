@@ -147,6 +147,18 @@
 }
 
 @media print {
+  /* Ajuste fino de la impresora para papel preimpreso (ver DocumentRender). */
+  .doc-ink {
+    transform: translate(var(--dx, 0), var(--dy, 0));
+  }
+  .doc-page {
+    border-radius: 0 !important;
+  }
+  /* Cada lado de la hoja se imprime por separado. */
+  body[data-print-side="front"] .doc-back,
+  body[data-print-side="back"] .doc-front {
+    display: none !important;
+  }
   .no-print {
     display: none !important;
   }

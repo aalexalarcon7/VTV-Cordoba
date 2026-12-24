@@ -8,7 +8,7 @@ import { AppError, rpc } from "../rpc";
 /**
  * Alta de usuarios y enlaces de un solo uso para crear la contraseña.
  *
- * Es el único archivo que usa la clave de servicio de Supabase. Cada operación
+ * Junto con `photos.ts`, es el único que usa la clave de servicio de Supabase. Cada operación
  * se autoriza antes con una RPC que corre con la sesión de quien la pide.
  * No se envía ningún correo: el enlace se muestra para que lo comparta el jefe.
  */

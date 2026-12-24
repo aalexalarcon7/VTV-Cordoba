@@ -9,7 +9,7 @@ import { Field, Input, Select, Textarea } from "@/components/ui/form";
 import { Alert } from "@/components/ui/display";
 import { useToast } from "@/components/ui/toast";
 import { cn } from "@/lib/format";
-import { DocumentRender, type TemplateLayout } from "@/lib/documents/render";
+import { DocumentRender, type TemplateElement, type TemplateLayout } from "@/lib/documents/render";
 import { LAYOUT_PRESETS, SAMPLE_DOCUMENT_DATA } from "@/lib/documents/presets";
 import { activateTemplateAction, createTemplateAction, setRuleAction, setSeriesActiveAction } from "../actions";
 
@@ -84,16 +84,89 @@ export function TemplateActivateButton({ id }: { id: string }) {
 }
 
 /** Vista previa a escala con datos ficticios. */
-export function TemplatePreview({ layout, width = 240 }: { layout: TemplateLayout; width?: number }) {
+export function TemplatePreview({ layout, width = 240, side }: { layout: TemplateLayout; width?: number; side?: "front" | "back" }) {
   const pxPerMm = 96 / 25.4;
   const scale = width / (layout.page.width_mm * pxPerMm);
   return (
     <div className="overflow-hidden rounded border border-line bg-canvas p-2" style={{ width: width + 18 }}>
       <div style={{ width, height: layout.page.height_mm * pxPerMm * scale }}>
         <div className="origin-top-left shadow-[0_1px_4px_rgb(0_0_0/0.12)]" style={{ transform: `scale(${scale})`, width: `${layout.page.width_mm}mm` }}>
-          <DocumentRender layout={layout} data={SAMPLE_DOCUMENT_DATA} fullNumber="EJ-000001" />
+          <DocumentRender layout={layout} data={SAMPLE_DOCUMENT_DATA} fullNumber="EJ-000001" side={side} />
         </div>
       </div>
+    </div>
+  );
+}
+
+const elementName = (el: TemplateElement) => el.name ?? (el.type === "field" ? (el.label ?? el.path) : el.type === "text" ? el.text : { number: "Número", list: "Lista", box: "Línea", photo: "Foto" }[el.type]);
+
+/** Mueve cada dato en milímetros sin tocar el JSON. */
+function PositionEditor({ layout, onChange }: { layout: TemplateLayout; onChange: (next: TemplateLayout) => void }) {
+  const sides = [
+    { key: "elements" as const, label: "Frente", list: layout.elements },
+    { key: "back" as const, label: "Dorso", list: layout.back ?? [] },
+  ];
+  if (sides.every((s) => s.list.every((el) => el.guide))) return null;
+  const columns = [
+    { key: "x", label: "Izquierda" },
+    { key: "y", label: "Arriba" },
+    { key: "w", label: "Ancho" },
+    { key: "size", label: "Letra" },
+  ] as const;
+
+  return (
+    <div className="max-h-80 overflow-y-auto rounded-md border border-line">
+      <table className="w-full text-[13px]">
+        <thead className="sticky top-0 bg-canvas text-xs text-ink-subtle">
+          <tr>
+            <th className="px-2 py-1.5 text-left font-medium">Dato</th>
+            {columns.map((c) => (
+              <th key={c.key} className="px-1 py-1.5 text-right font-medium">
+                {c.label}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        {sides.map((s) => (
+          <tbody key={s.key} className="divide-y divide-line-soft">
+            {layout.back?.length ? (
+              <tr>
+                <th colSpan={5} className="px-2 pb-1 pt-2.5 text-left text-xs font-semibold text-ink">
+                  {s.label}
+                </th>
+              </tr>
+            ) : null}
+            {s.list.map(
+              (el, i) =>
+                !el.guide && (
+                  <tr key={i}>
+                    <td className="max-w-40 truncate px-2 py-1">{elementName(el)}</td>
+                    {columns.map((c) => {
+                      const value = (el as Record<string, unknown>)[c.key];
+                      return (
+                        <td key={c.key} className="px-1 py-1 text-right">
+                          {typeof value === "number" && (
+                            <input
+                              type="number"
+                              step={0.5}
+                              defaultValue={value}
+                              aria-label={`${elementName(el)}: ${c.label.toLowerCase()}`}
+                              className="num h-7 w-14 rounded border border-line-strong bg-surface px-1 text-right"
+                              onChange={(e) => {
+                                const n = e.target.valueAsNumber;
+                                if (!Number.isNaN(n)) onChange({ ...layout, [s.key]: s.list.map((x, j) => (j === i ? { ...x, [c.key]: n } : x)) });
+                              }}
+                            />
+                          )}
+                        </td>
+                      );
+                    })}
+                  </tr>
+                ),
+            )}
+          </tbody>
+        ))}
+      </table>
     </div>
   );
 }
@@ -101,9 +174,10 @@ export function TemplatePreview({ layout, width = 240 }: { layout: TemplateLayou
 export function NewTemplateButton({ kindCode, kindName, base }: { kindCode: string; kindName: string; base: TemplateLayout | null }) {
   const { pending, run } = useRun();
   const [open, setOpen] = useState(false);
-  const initial = JSON.stringify(base ?? LAYOUT_PRESETS[0]!.layout, null, 2);
+  const initial = JSON.stringify(base ?? (LAYOUT_PRESETS.find((x) => x.kind === kindCode) ?? LAYOUT_PRESETS[0]!).layout, null, 2);
   const [name, setName] = useState("");
   const [text, setText] = useState(initial);
+  const [preset, setPreset] = useState("");
   const [activate, setActivate] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -172,9 +246,9 @@ export function NewTemplateButton({ kindCode, kindName, base }: { kindCode: stri
               </Field>
               <Field label="Partir de un formato base">
                 {(p) => (
-                  <Select {...p} defaultValue="" onChange={(e) => { const preset = LAYOUT_PRESETS.find((x) => x.key === e.target.value); if (preset) setText(JSON.stringify(preset.layout, null, 2)); }}>
+                  <Select {...p} defaultValue="" onChange={(e) => { const found = LAYOUT_PRESETS.find((x) => x.key === e.target.value); if (found) { setText(JSON.stringify(found.layout, null, 2)); setPreset(found.key); } }}>
                     <option value="">{base ? "Versión actual" : "Elegir…"}</option>
-                    {LAYOUT_PRESETS.map((x) => (
+                    {LAYOUT_PRESETS.filter((x) => x.kind === kindCode).map((x) => (
                       <option key={x.key} value={x.key}>
                         {x.label}
                       </option>
@@ -183,7 +257,11 @@ export function NewTemplateButton({ kindCode, kindName, base }: { kindCode: stri
                 )}
               </Field>
             </div>
-            <Textarea aria-label="Formato (JSON)" value={text} onChange={(e) => setText(e.target.value)} rows={14} spellCheck={false} className="font-mono text-[12px] leading-relaxed" />
+            {parsed.layout && <PositionEditor key={preset} layout={parsed.layout} onChange={(next) => setText(JSON.stringify(next, null, 2))} />}
+            <details>
+              <summary className="cursor-pointer text-[13px] font-medium text-ink-soft">Edición avanzada (JSON)</summary>
+              <Textarea aria-label="Formato (JSON)" value={text} onChange={(e) => setText(e.target.value)} rows={14} spellCheck={false} className="mt-2 font-mono text-[12px] leading-relaxed" />
+            </details>
             <label className="flex cursor-pointer items-center gap-2 text-sm">
               <input type="checkbox" checked={activate} onChange={(e) => setActivate(e.target.checked)} className="size-4 accent-[var(--color-brand)]" />
               Activar al guardar (los próximos documentos usan esta versión)
@@ -191,7 +269,7 @@ export function NewTemplateButton({ kindCode, kindName, base }: { kindCode: stri
           </div>
           <div>
             <p className="mb-1.5 text-xs font-medium text-ink-subtle">Vista previa con datos ficticios</p>
-            {parsed.layout ? <TemplatePreview layout={parsed.layout} /> : <Alert tone="warn">{parsed.problem}</Alert>}
+            {parsed.layout ? <div className="flex flex-col gap-2"><TemplatePreview layout={parsed.layout} />{parsed.layout.back?.length ? <TemplatePreview layout={parsed.layout} side="back" /> : null}</div> : <Alert tone="warn">{parsed.problem}</Alert>}
           </div>
         </div>
         {error && (

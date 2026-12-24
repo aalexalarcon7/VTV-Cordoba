@@ -114,3 +114,8 @@ export async function saveBankAccountAction(input: Values) {
 export async function saveCustomerAccountAction(input: Values) {
   return run(customerAccountSchema, "customer_account_save", input, ["/cuentas-corrientes"]);
 }
+
+const offsetSchema = z.object({ x: z.number().min(-30, "El ajuste no puede superar los 30 mm.").max(30, "El ajuste no puede superar los 30 mm."), y: z.number().min(-30, "El ajuste no puede superar los 30 mm.").max(30, "El ajuste no puede superar los 30 mm.") });
+export async function saveOffsetAction(input: Values) {
+  return run(offsetSchema, "print_offset_save", input, ["/configuracion/documentos"]);
+}

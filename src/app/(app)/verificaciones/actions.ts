@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { saveInspectionPhoto } from "@/server/photos";
 import { rpc, runAction, type ActionResult } from "@/server/rpc";
 import {
   annulSchema,
@@ -53,5 +54,17 @@ export async function annulAction(input: unknown): Promise<ActionResult<unknown>
   if (!parsed.success) return invalid(fieldErrors(parsed.error));
   const result = await runAction(() => rpc("inspection_annul", parsed.data));
   if (result.ok) revalidatePath("/", "layout");
+  return result;
+}
+
+export async function uploadPhotoAction(form: FormData): Promise<ActionResult<unknown>> {
+  const id = form.get("id");
+  const photo = form.get("photo");
+  if (typeof id !== "string" || !(photo instanceof Blob) || photo.size === 0 || photo.size > 1_000_000) {
+    return { ok: false, code: "VALIDACION", error: "La foto no es válida o es demasiado grande." };
+  }
+  const bytes = new Uint8Array(await photo.arrayBuffer());
+  const result = await runAction(() => saveInspectionPhoto(id, bytes));
+  if (result.ok) revalidatePath(`/verificaciones/${id}`);
   return result;
 }

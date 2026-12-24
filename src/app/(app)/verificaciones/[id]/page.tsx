@@ -8,6 +8,7 @@ import { Alert, Badge, Card, CardHeader, DefinitionList, Plate, ResultBadge, Sta
 import { SETTLEMENT_STATUS } from "@/lib/domain/labels";
 import { cn, formatDate, formatDateTime, formatMoney } from "@/lib/format";
 import type { Catalog, InspectionDetail } from "../types";
+import { PhotoCard } from "./photo-card";
 import { AnnulButton, DocumentsList, ResultStep } from "./workspace";
 
 export const metadata: Metadata = { title: "Verificación" };
@@ -167,6 +168,7 @@ export default async function InspectionPage({ params }: PageProps<"/verificacio
         </div>
 
         <aside className="flex flex-col gap-5">
+          <PhotoCard inspectionId={insp.id} photoId={detail.photo?.id ?? null} canEdit={canWork && insp.status !== "anulada"} />
           <Card>
             <CardHeader title="Datos" />
             <div className="p-4">
@@ -174,6 +176,7 @@ export default async function InspectionPage({ params }: PageProps<"/verificacio
                 items={[
                   { label: "Titular", value: detail.owner?.full_name },
                   { label: "Documento", value: detail.owner ? `${detail.owner.doc_type} ${detail.owner.doc_number}` : "—" },
+                  ...(insp.driver_name ? [{ label: "Lo trae", value: `${insp.driver_name} · ${insp.driver_doc}` }] : []),
                   { label: "Teléfono", value: detail.owner?.phone ?? "—" },
                   { label: "Chasis", value: <span className="font-mono text-[13px]">{detail.vehicle.chassis_number ?? "—"}</span> },
                   { label: "Motor", value: <span className="font-mono text-[13px]">{detail.vehicle.engine_number ?? "—"}</span> },

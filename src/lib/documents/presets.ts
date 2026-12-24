@@ -1,12 +1,19 @@
 import type { TemplateLayout } from "./render";
+import certificate from "./certificate-layout.json";
 
 /**
  * Formatos base PROVISORIOS para empezar. No representan ningún requisito
  * normativo: la planta los reemplaza por sus formatos definitivos.
  */
-export const LAYOUT_PRESETS: { key: string; label: string; layout: TemplateLayout }[] = [
+export const LAYOUT_PRESETS: { key: string; kind: "oblea" | "formulario"; label: string; layout: TemplateLayout }[] = [
+  // Papel ya impreso y numerado: solo se escriben los datos. Las posiciones se
+  // estimaron de una foto; las guías se ven en pantalla y nunca se imprimen.
+  { key: "certificado_preimpreso", kind: "formulario", label: "Certificado preimpreso (frente y dorso)", layout: certificate as TemplateLayout },
+  // Oblea ya impresa y numerada: el vencimiento se marca perforando mes y año.
+  { key: "oblea_perforada", kind: "oblea", label: "Oblea preimpresa para perforar", layout: { page: { width_mm: 100, height_mm: 58, mode: "punch" }, elements: [] } },
   {
     key: "oblea_circular",
+    kind: "oblea",
     label: "Oblea circular 90 mm",
     layout: {
       page: { width_mm: 90, height_mm: 90, margin_mm: 4, shape: "circle" },
@@ -21,6 +28,7 @@ export const LAYOUT_PRESETS: { key: string; label: string; layout: TemplateLayou
   },
   {
     key: "formulario_a4",
+    kind: "formulario",
     label: "Formulario A4",
     layout: {
       page: { width_mm: 210, height_mm: 297, margin_mm: 14 },
@@ -53,8 +61,10 @@ export const LAYOUT_PRESETS: { key: string; label: string; layout: TemplateLayou
 /** Datos FICTICIOS para previsualizar formatos. Nunca se imprimen. */
 export const SAMPLE_DOCUMENT_DATA: Record<string, unknown> = {
   plant: { nombre: "Planta de ejemplo", direccion: null, cuit: null, telefono: null },
-  vehicle: { plate: "AB123CD", brand: "Marca", model: "Modelo", year: 2020, chassis_number: "CHASIS0000000", engine_number: "MOTOR000000" },
-  owner: { full_name: "Titular de ejemplo", doc_type: "DNI", doc_number: "00000000" },
+  vehicle: { plate: "AB123CD", brand: "Marca", model: "Modelo", year: 2020, chassis_number: "CHASIS0000000", engine_number: "MOTOR000000", engine_brand: "Marca", body_brand: "Marca", body_type: "Tipo de carrocería", fuel: "Combustible" },
+  owner: { full_name: "Titular de ejemplo", doc_type: "DNI", doc_number: "00000000", address: "Domicilio de ejemplo 123", city: "Localidad", province: "Provincia", postal_code: "0000" },
+  driver: { full_name: "Usuario de ejemplo", doc_number: "00000000" },
+  documents: { oblea: "0000000" },
   category: { code: "AUTO", name: "Categoría de ejemplo" },
   inspection: { number: 1, kind: "inicial", result: "aprobado", business_date: "2026-01-15", valid_until: "2027-01-15", reinspection_deadline: null, observations: null },
   inspector: { full_name: "Inspector de ejemplo" },

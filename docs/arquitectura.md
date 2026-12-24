@@ -61,4 +61,4 @@ Modelo listo, sin proveedor conectado: `contact_consents` (inmutable), `reminder
 ## Preparado, no implementado
 
 - **Facturación electrónica ARCA**: los pagos y sus líneas tienen identificadores estables para asociar comprobantes. No se asumió ningún requisito fiscal.
-- **Fotos y adjuntos**: existe la tabla `inspection_attachments`. Falta configurar Supabase Storage.
+- **Fotos y adjuntos**: la foto del vehículo se guarda en el bucket privado `verificaciones` (`src/server/photos.ts`) y se registra en `inspection_attachments`. Falta la interfaz para otros documentos.

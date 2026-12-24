@@ -84,7 +84,7 @@ export default async function DocumentConfigPage() {
                     <ul className="divide-y divide-line-soft rounded-md border border-line">
                       {k.series.map((s) => (
                         <li key={s.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-3 py-2.5 text-sm">
-                          <span className="min-w-0 flex-1">
+                          <span className="min-w-0 flex-1 basis-60">
                             <span className="font-medium text-ink">{s.code}</span>
                             <span className="ml-2 font-mono text-xs text-ink-subtle">
                               {fmt(s, s.range_start)} → {s.range_end ? fmt(s, s.range_end) : "sin límite"}
@@ -112,7 +112,7 @@ export default async function DocumentConfigPage() {
                     <ul className="divide-y divide-line-soft rounded-md border border-line">
                       {k.templates.map((t) => (
                         <li key={t.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-3 py-2.5 text-sm">
-                          <span className="min-w-0 flex-1">
+                          <span className="min-w-0 flex-1 basis-60">
                             <span className="font-medium text-ink">{t.name}</span>
                             <span className="ml-2 text-xs text-ink-subtle">
                               v{t.version} · {t.layout.page.width_mm} × {t.layout.page.height_mm} mm · {formatDate(t.created_at)}
@@ -121,6 +121,11 @@ export default async function DocumentConfigPage() {
                           <Badge tone={t.status === "activa" ? "ok" : t.status === "borrador" ? "warn" : "muted"}>
                             {t.status === "activa" ? "Activo" : t.status === "borrador" ? "Borrador" : "Archivado"}
                           </Badge>
+                          {t.layout.page.mode !== "punch" && (
+                            <a href={`/documentos/prueba/${t.id}`} target="_blank" rel="noopener" className="text-[13px] font-medium text-brand hover:underline">
+                              Hoja de prueba
+                            </a>
+                          )}
                           {manage && t.status !== "activa" && <TemplateActivateButton id={t.id} />}
                         </li>
                       ))}

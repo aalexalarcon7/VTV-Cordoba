@@ -12,11 +12,16 @@ import { cn, formatDate, formatMoney, isValidPlate, normalizePlate } from "@/lib
 import { createInspectionAction, lookupVehicleAction } from "../actions";
 import type { Catalog, VehicleLookup } from "../types";
 
-type Vehicle = { brand: string; model: string; year: string; chassis_number: string; engine_number: string };
-type Owner = { doc_type: string; doc_number: string; full_name: string; phone: string; email: string; address: string; city: string };
+type Vehicle = { brand: string; model: string; year: string; chassis_number: string; engine_number: string; engine_brand: string; body_brand: string; body_type: string; fuel: string };
+type Owner = { doc_type: string; doc_number: string; full_name: string; phone: string; email: string; address: string; city: string; province: string; postal_code: string };
+type Driver = { full_name: string; doc_number: string };
 
-const emptyVehicle: Vehicle = { brand: "", model: "", year: "", chassis_number: "", engine_number: "" };
-const emptyOwner: Owner = { doc_type: "DNI", doc_number: "", full_name: "", phone: "", email: "", address: "", city: "" };
+const emptyVehicle: Vehicle = { brand: "", model: "", year: "", chassis_number: "", engine_number: "", engine_brand: "", body_brand: "", body_type: "", fuel: "" };
+const emptyOwner: Owner = { doc_type: "DNI", doc_number: "", full_name: "", phone: "", email: "", address: "", city: "", province: "", postal_code: "" };
+
+/** Sugerencias para escribir más rápido; se acepta cualquier otro valor. */
+const FUELS = ["Nafta", "Diésel", "Nafta / GNC", "GNC", "Híbrido", "Eléctrico"];
+const BODY_TYPES = ["Sedán 3 puertas", "Sedán 4 puertas", "Sedán 5 puertas", "Rural 5 puertas", "Pick-up", "Furgón", "Todo terreno", "Motocicleta"];
 
 function Section({ n, title, children, aside }: { n: number; title: string; children: React.ReactNode; aside?: React.ReactNode }) {
   return (
@@ -43,6 +48,7 @@ export function NewInspectionForm({ catalog, currentUserId }: { catalog: Catalog
   const [categoryId, setCategoryId] = useState<string | null>(null);
   const [vehicle, setVehicle] = useState<Vehicle>(emptyVehicle);
   const [owner, setOwner] = useState<Owner>(emptyOwner);
+  const [driver, setDriver] = useState<Driver | null>(null);
   const [consent, setConsent] = useState(false);
   const [lineId, setLineId] = useState(catalog.lines[0]?.id ?? "");
   const [inspectorId, setInspectorId] = useState(currentUserId);
@@ -63,13 +69,14 @@ export function NewInspectionForm({ catalog, currentUserId }: { catalog: Catalog
         const data = res.data;
         setLookup(data);
         setErrors({});
+        setDriver(null);
         if (data.found) {
           const v = data.vehicle!;
-          setVehicle({ brand: v.brand ?? "", model: v.model ?? "", year: v.year ? String(v.year) : "", chassis_number: v.chassis_number ?? "", engine_number: v.engine_number ?? "" });
+          setVehicle({ brand: v.brand ?? "", model: v.model ?? "", year: v.year ? String(v.year) : "", chassis_number: v.chassis_number ?? "", engine_number: v.engine_number ?? "", engine_brand: v.engine_brand ?? "", body_brand: v.body_brand ?? "", body_type: v.body_type ?? "", fuel: v.fuel ?? "" });
           if (v.category_id) setCategoryId(v.category_id);
           const o = data.owner;
           if (o) {
-            setOwner({ doc_type: o.doc_type, doc_number: o.doc_number, full_name: o.full_name, phone: o.phone ?? "", email: o.email ?? "", address: o.address ?? "", city: o.city ?? "" });
+            setOwner({ doc_type: o.doc_type, doc_number: o.doc_number, full_name: o.full_name, phone: o.phone ?? "", email: o.email ?? "", address: o.address ?? "", city: o.city ?? "", province: o.province ?? "", postal_code: o.postal_code ?? "" });
             setConsent(o.whatsapp_consent);
           }
           setKind(data.reinspection && !data.reinspection.expired ? "reinspeccion" : "inicial");
@@ -103,6 +110,7 @@ export function NewInspectionForm({ catalog, currentUserId }: { catalog: Catalog
         whatsapp_consent: owner.phone ? consent : undefined,
         vehicle,
         owner,
+        driver: driver ?? undefined,
       });
       if (!res.ok) {
         setErrors(res.fieldErrors ?? {});
@@ -305,7 +313,29 @@ export function NewInspectionForm({ catalog, currentUserId }: { catalog: Catalog
             <Field label="N° de motor" className="lg:col-span-3" error={errors["vehicle.engine_number"]}>
               {(p) => <Input {...p} value={vehicle.engine_number} onChange={setV("engine_number")} className="font-mono uppercase" autoComplete="off" />}
             </Field>
+            <Field label="Combustible" className="lg:col-span-3" error={errors["vehicle.fuel"]}>
+              {(p) => <Input {...p} value={vehicle.fuel} onChange={setV("fuel")} list="fuels" autoComplete="off" />}
+            </Field>
+            <Field label="Tipo de carrocería" className="lg:col-span-3" error={errors["vehicle.body_type"]}>
+              {(p) => <Input {...p} value={vehicle.body_type} onChange={setV("body_type")} list="body-types" autoComplete="off" />}
+            </Field>
+            <Field label="Marca del motor" className="lg:col-span-3" hint="Vacío: la misma del vehículo" error={errors["vehicle.engine_brand"]}>
+              {(p) => <Input {...p} value={vehicle.engine_brand} onChange={setV("engine_brand")} autoComplete="off" />}
+            </Field>
+            <Field label="Marca de la carrocería" className="lg:col-span-3" hint="Vacío: la misma del vehículo" error={errors["vehicle.body_brand"]}>
+              {(p) => <Input {...p} value={vehicle.body_brand} onChange={setV("body_brand")} autoComplete="off" />}
+            </Field>
           </div>
+          <datalist id="fuels">
+            {FUELS.map((x) => (
+              <option key={x} value={x} />
+            ))}
+          </datalist>
+          <datalist id="body-types">
+            {BODY_TYPES.map((x) => (
+              <option key={x} value={x} />
+            ))}
+          </datalist>
         </Section>
 
         <Section n={3} title="Titular">
@@ -331,8 +361,17 @@ export function NewInspectionForm({ catalog, currentUserId }: { catalog: Catalog
             <Field label="Correo electrónico" className="lg:col-span-2" error={errors["owner.email"]}>
               {(p) => <Input {...p} value={owner.email} onChange={setO("email")} type="email" autoComplete="off" />}
             </Field>
-            <Field label="Localidad" className="sm:col-span-2 lg:col-span-2" error={errors["owner.city"]}>
+            <Field label="Domicilio" className="sm:col-span-2 lg:col-span-2" error={errors["owner.address"]}>
+              {(p) => <Input {...p} value={owner.address} onChange={setO("address")} autoComplete="off" />}
+            </Field>
+            <Field label="Localidad" className="lg:col-span-2" error={errors["owner.city"]}>
               {(p) => <Input {...p} value={owner.city} onChange={setO("city")} autoComplete="off" />}
+            </Field>
+            <Field label="Provincia" className="lg:col-span-2" error={errors["owner.province"]}>
+              {(p) => <Input {...p} value={owner.province} onChange={setO("province")} autoComplete="off" />}
+            </Field>
+            <Field label="Código postal" className="lg:col-span-2" error={errors["owner.postal_code"]}>
+              {(p) => <Input {...p} value={owner.postal_code} onChange={setO("postal_code")} maxLength={10} autoComplete="off" />}
             </Field>
           </div>
           <label className={cn("mt-4 flex cursor-pointer items-start gap-2.5 rounded-md border border-line px-3 py-2.5 text-sm", !owner.phone && "opacity-60")}>
@@ -348,6 +387,25 @@ export function NewInspectionForm({ catalog, currentUserId }: { catalog: Catalog
               <span className="block text-xs text-ink-subtle">Se registra el consentimiento con fecha y usuario. Puede revocarse en cualquier momento.</span>
             </span>
           </label>
+          <label className="mt-3 flex cursor-pointer items-center gap-2.5 rounded-md border border-line px-3 py-2.5 text-sm">
+            <input
+              type="checkbox"
+              className="size-4 cursor-pointer accent-[var(--color-brand)]"
+              checked={driver !== null}
+              onChange={(e) => setDriver(e.target.checked ? { full_name: "", doc_number: "" } : null)}
+            />
+            <span className="font-medium text-ink">Lo trae otra persona</span>
+          </label>
+          {driver && (
+            <div className="mt-3 grid gap-3.5 sm:grid-cols-2">
+              <Field label="Nombre y apellido de quien lo trae" required error={errors["driver.full_name"]}>
+                {(p) => <Input {...p} value={driver.full_name} onChange={(e) => setDriver({ ...driver, full_name: e.target.value })} autoComplete="off" />}
+              </Field>
+              <Field label="Documento de quien lo trae" required error={errors["driver.doc_number"]}>
+                {(p) => <Input {...p} value={driver.doc_number} onChange={(e) => setDriver({ ...driver, doc_number: e.target.value })} inputMode="numeric" autoComplete="off" />}
+              </Field>
+            </div>
+          )}
         </Section>
       </div>
 

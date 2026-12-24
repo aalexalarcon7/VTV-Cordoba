@@ -21,7 +21,7 @@ export type Catalog = {
 export type VehicleLookup = {
   plate: string;
   found: boolean;
-  vehicle?: { id: string; brand: string | null; model: string | null; year: number | null; chassis_number: string | null; engine_number: string | null; category_id: string | null };
+  vehicle?: { id: string; brand: string | null; model: string | null; year: number | null; chassis_number: string | null; engine_number: string | null; engine_brand: string | null; body_brand: string | null; body_type: string | null; fuel: string | null; category_id: string | null };
   owner?: {
     id: string;
     doc_type: string;
@@ -31,6 +31,8 @@ export type VehicleLookup = {
     email: string | null;
     address: string | null;
     city: string | null;
+    province: string | null;
+    postal_code: string | null;
     whatsapp_consent: boolean;
   } | null;
   open_inspection?: { id: string; number: number; status: string } | null;
@@ -64,6 +66,8 @@ export type InspectionDetail = {
     annulled_at: string | null;
     annul_reason: string | null;
     parent_inspection_id: string | null;
+    driver_name: string | null;
+    driver_doc: string | null;
   };
   vehicle: { plate: string; brand: string | null; model: string | null; year: number | null; chassis_number: string | null; engine_number: string | null };
   owner: { doc_type: string; doc_number: string; full_name: string; phone: string | null; email: string | null } | null;
@@ -87,6 +91,7 @@ export type InspectionDetail = {
     settlement_status: string;
     account: string | null;
   }[];
-  documents: { id: string; kind: string; kind_name: string; full_number: string; status: string; print_count: number; issued_at: string }[];
+  documents: { id: string; kind: string; kind_name: string; full_number: string; status: string; print_count: number; mode: string | null; issued_at: string }[];
+  photo: { id: string; created_at: string } | null;
   events: { event: string; from_status: string | null; to_status: string | null; actor: string | null; occurred_at: string }[];
 };

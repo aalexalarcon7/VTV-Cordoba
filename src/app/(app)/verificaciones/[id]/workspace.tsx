@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Ban, Pencil, Printer } from "lucide-react";
+import { Ban, CircleDot, Pencil, Printer } from "lucide-react";
 import { Button, buttonClass } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/form";
@@ -60,9 +60,17 @@ export function DocumentsList({ documents }: { documents: InspectionDetail["docu
             <Badge tone="muted">Anulado</Badge>
           ) : (
             <>
-              <span className="text-xs text-ink-subtle">{d.print_count === 0 ? "Sin imprimir" : `Impreso ${d.print_count} ${d.print_count === 1 ? "vez" : "veces"}`}</span>
+              <span className="text-xs text-ink-subtle">{d.mode === "punch" ? (d.print_count === 0 ? "Sin perforar" : "Lista") : d.print_count === 0 ? "Sin imprimir" : `Impreso ${d.print_count} ${d.print_count === 1 ? "vez" : "veces"}`}</span>
               <a href={`/documentos/${d.id}/imprimir`} target="_blank" rel="noopener" className={buttonClass(d.print_count === 0 ? "primary" : "secondary", "sm")}>
-                <Printer className="size-3.5" aria-hidden /> {d.print_count === 0 ? "Imprimir" : "Reimprimir"}
+                {d.mode === "punch" ? (
+                  <>
+                    <CircleDot className="size-3.5" aria-hidden /> {d.print_count === 0 ? "Perforar" : "Ver"}
+                  </>
+                ) : (
+                  <>
+                    <Printer className="size-3.5" aria-hidden /> {d.print_count === 0 ? "Imprimir" : "Reimprimir"}
+                  </>
+                )}
               </a>
             </>
           )}

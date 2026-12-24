@@ -11,7 +11,7 @@ import { DocumentRowActions } from "./row-actions";
 export const metadata: Metadata = { title: "Obleas y formularios" };
 
 type Overview = {
-  rows: { id: string; kind: string; kind_code: string; full_number: string; plate: string | null; inspection_id: string | null; status: string; print_count: number; issued_at: string; issued_by: string | null; annul_reason: string | null }[];
+  rows: { id: string; kind: string; kind_code: string; full_number: string; plate: string | null; inspection_id: string | null; status: string; print_count: number; mode: string | null; issued_at: string; issued_by: string | null; annul_reason: string | null }[];
   total: number;
   page: number;
   page_size: number;
@@ -122,7 +122,7 @@ export default async function DocumentsPage({ searchParams }: PageProps<"/docume
             {
               key: "status",
               header: "Estado",
-              cell: (r) => (r.status === "anulado" ? <Badge tone="muted">Anulado</Badge> : r.print_count === 0 ? <Badge tone="warn">Sin imprimir</Badge> : <Badge tone="ok">Impreso{r.print_count > 1 ? ` ×${r.print_count}` : ""}</Badge>),
+              cell: (r) => (r.status === "anulado" ? <Badge tone="muted">Anulado</Badge> : r.print_count === 0 ? <Badge tone="warn">{r.mode === "punch" ? "Sin perforar" : "Sin imprimir"}</Badge> : r.mode === "punch" ? <Badge tone="ok">Lista</Badge> : <Badge tone="ok">Impreso{r.print_count > 1 ? ` ×${r.print_count}` : ""}</Badge>),
             },
             { key: "issued", header: "Emisión", cell: (r) => <span className="num text-ink-subtle">{formatDateTime(r.issued_at)}</span>, hideBelow: "md" },
             { key: "by", header: "Usuario", cell: (r) => <span className="text-ink-soft">{r.issued_by ?? "—"}</span>, hideBelow: "lg" },

@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { rpc, runAction, type ActionResult } from "@/server/rpc";
 
-const printSchema = z.object({ id: z.uuid(), reason: z.string().trim().max(200).optional() });
+const printSchema = z.object({ id: z.uuid(), side: z.enum(["frente", "dorso"]).optional(), reason: z.string().trim().max(200).optional() });
 const annulSchema = z.object({ id: z.uuid(), reason: z.string().trim().min(5, "Describí el motivo.").max(300), reissue: z.boolean() });
 
 export async function registerPrintAction(input: unknown): Promise<ActionResult<unknown>> {
