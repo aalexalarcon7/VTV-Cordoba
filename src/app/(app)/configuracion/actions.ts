@@ -119,3 +119,24 @@ const offsetSchema = z.object({ x: z.number().min(-30, "El ajuste no puede super
 export async function saveOffsetAction(input: Values) {
   return run(offsetSchema, "print_offset_save", input, ["/configuracion/documentos"]);
 }
+
+// --- Planta y reglas -------------------------------------------------------
+const NUMBER = "Ingresá un número entero, sin puntos ni letras.";
+const setting = <K extends string, V extends z.ZodType>(key: K, value: V) => z.object({ key: z.literal(key), value });
+const days = z.preprocess((v) => (typeof v === "string" ? (v.trim() === "" ? null : Number(v)) : v), z.number(NUMBER).int(NUMBER).nullable());
+const plantText = z.string().trim().max(160, "Máximo 160 caracteres.");
+const reinspection = z.object({ plazo_dias: days, cobra: z.boolean().nullable() });
+const settingSchema = z.discriminatedUnion("key", [
+  setting("planta.datos", z.object({ nombre: plantText, direccion: plantText, cuit: plantText, telefono: plantText })),
+  setting("reinspeccion.condicional", reinspection),
+  setting("reinspeccion.rechazado", reinspection),
+  setting("cuentas.plazo_pago_dias", days),
+  setting("obligaciones.anticipacion_dias", days),
+  setting("documentos.alerta_stock_minimo", days),
+]);
+
+export async function saveSettingAction(input: Values) {
+  const res = await run(settingSchema, "settings_update", input, []);
+  if (res.ok) revalidatePath("/", "layout");
+  return res;
+}

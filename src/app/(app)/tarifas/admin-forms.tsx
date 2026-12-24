@@ -4,11 +4,11 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
-import { Field, Input, Select, Textarea } from "@/components/ui/form";
+import { Field, Input, Select } from "@/components/ui/form";
 import { Alert } from "@/components/ui/display";
 import { useToast } from "@/components/ui/toast";
 import { parseMoneyToCents } from "@/lib/format";
-import { createTariffAction, updateSettingAction, updateUserAction } from "./actions";
+import { createTariffAction, updateUserAction } from "./actions";
 
 function useSubmit() {
   const router = useRouter();
@@ -90,58 +90,6 @@ export function NewTariffButton({ categoryId, categoryName, today }: { categoryI
         {error && (
           <div className="mt-3">
             <Alert tone="bad">{error}</Alert>
-          </div>
-        )}
-      </Dialog>
-    </>
-  );
-}
-
-export function EditSettingButton({ settingKey, value, description }: { settingKey: string; value: unknown; description: string | null }) {
-  const [open, setOpen] = useState(false);
-  const [text, setText] = useState(JSON.stringify(value, null, 2) ?? "null");
-  const [parseError, setParseError] = useState<string | null>(null);
-  const { error, pending, run } = useSubmit();
-
-  return (
-    <>
-      <Button variant="ghost" size="sm" onClick={() => setOpen(true)}>
-        Editar
-      </Button>
-      <Dialog
-        open={open}
-        onOpenChange={setOpen}
-        title={settingKey}
-        description={description ?? undefined}
-        footer={
-          <>
-            <Button variant="ghost" onClick={() => setOpen(false)}>
-              Cancelar
-            </Button>
-            <Button
-              variant="primary"
-              loading={pending}
-              onClick={() => {
-                let parsed: unknown;
-                try {
-                  parsed = JSON.parse(text);
-                } catch {
-                  return setParseError("El valor no es JSON válido.");
-                }
-                setParseError(null);
-                run(() => updateSettingAction({ key: settingKey, value: parsed }), "Configuración guardada", () => setOpen(false));
-              }}
-            >
-              Guardar
-            </Button>
-          </>
-        }
-      >
-        <Textarea aria-label="Valor (JSON)" value={text} onChange={(e) => setText(e.target.value)} rows={6} className="font-mono text-[13px]" spellCheck={false} />
-        <p className="mt-1.5 text-xs text-ink-subtle">Editor técnico provisorio. Los formularios específicos por parámetro llegan en la próxima etapa.</p>
-        {(parseError || error) && (
-          <div className="mt-3">
-            <Alert tone="bad">{parseError ?? error}</Alert>
           </div>
         )}
       </Dialog>

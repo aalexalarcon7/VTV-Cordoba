@@ -1,7 +1,7 @@
 import { SectionTabs } from "@/components/shell/section-tabs";
 
 const TABS = [
-  { href: "/configuracion", label: "Parámetros" },
+  { href: "/configuracion", label: "Planta y reglas" },
   { href: "/configuracion/categorias", label: "Categorías" },
   { href: "/configuracion/lineas", label: "Líneas" },
   { href: "/configuracion/defectos", label: "Defectos" },

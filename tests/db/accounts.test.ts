@@ -153,7 +153,8 @@ describe("mora y estado de cuenta", () => {
     const alerts = async () => (await rpc(db, "jefe", "dashboard_summary")).alerts.map((a: Json) => a.code);
     expect(await alerts()).toContain("cuentas_mora");
     for (const value of [null, "treinta", -5]) {
-      await rpc(db, "jefe", "settings_update", { key: "cuentas.plazo_pago_dias", value });
+      // Directo en la tabla: la RPC ya no acepta valores inválidos.
+      await db.query("update app_settings set value = $1::jsonb where key = 'cuentas.plazo_pago_dias'", [JSON.stringify(value)]);
       const s = await status();
       expect(s.overdue_cents).toBeNull();
       expect(s.oldest_unpaid_on).not.toBeNull();

@@ -12,7 +12,6 @@ const tariffSchema = z.object({
   notes: z.string().trim().max(200).optional(),
 });
 
-const settingSchema = z.object({ key: z.string().regex(/^[a-z_.]+$/), value: z.unknown() });
 const userSchema = z.object({ id: z.uuid(), role_code: z.enum(["jefe", "gerente", "trabajador"]), active: z.boolean() });
 
 const invalid = (e: z.ZodError): ActionResult<never> => ({ ok: false, code: "VALIDACION", error: e.issues[0]!.message });
@@ -21,14 +20,6 @@ export async function createTariffAction(input: unknown) {
   const parsed = tariffSchema.safeParse(input);
   if (!parsed.success) return invalid(parsed.error);
   const res = await runAction(() => rpc("tariff_create", parsed.data));
-  if (res.ok) revalidatePath("/", "layout");
-  return res;
-}
-
-export async function updateSettingAction(input: unknown) {
-  const parsed = settingSchema.safeParse(input);
-  if (!parsed.success || parsed.data.value === undefined) return { ok: false as const, code: "VALIDACION", error: "Valor inválido." };
-  const res = await runAction(() => rpc("settings_update", parsed.data));
   if (res.ok) revalidatePath("/", "layout");
   return res;
 }
