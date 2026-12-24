@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { can, requirePermission } from "@/server/auth/session";
 import { AppError, rpc } from "@/server/rpc";
 import { Alert } from "@/components/ui/display";
-import { DocumentRender, FALLBACK_LAYOUT, missingFields, type PrintOffset, type TemplateLayout } from "@/lib/documents/render";
+import { DocumentRender, FALLBACK_LAYOUT, missingFields, punchDate, PunchGuide, type PrintOffset, type TemplateLayout } from "@/lib/documents/render";
 import { PrintToolbar } from "./print-toolbar";
 
 export const metadata: Metadata = { title: "Imprimir documento" };
@@ -45,22 +45,46 @@ export default async function PrintPage({ params }: PageProps<"/documentos/[id]/
   const photoUrl = doc.photo ? `/verificaciones/${doc.inspection_id}/foto?v=${doc.photo.id}` : null;
   const render = { layout, data: doc.data, fullNumber: doc.full_number, voided };
 
+  const toolbar = (
+    <PrintToolbar
+      id={doc.id}
+      title={`${doc.kind_name} ${doc.full_number}`}
+      subtitle={mode === "punch" ? "No se imprime: se perfora el mes y el año de vencimiento" : doc.layout ? `Formato: ${doc.template_name} v${doc.template_version} · ${width_mm} × ${height_mm} mm` : "Sin formato activo: se usa una plantilla de respaldo"}
+      mode={mode ?? "normal"}
+      hasBack={hasBack}
+      printCount={doc.print_count}
+      backPrintCount={doc.back_print_count}
+      voided={voided}
+      canPrint={can(session, "documentos.emitir")}
+      canReprint={can(session, "documentos.reimprimir")}
+    />
+  );
+  if (mode === "punch") {
+    const due = punchDate(doc.data);
+    return (
+      <>
+        {toolbar}
+        <div className="mx-auto flex max-w-2xl flex-col gap-5 px-4 py-8">
+          {voided ? (
+            <Alert tone="bad">Esta oblea está anulada: no la entregues.</Alert>
+          ) : due ? (
+            <p className="text-center text-lg text-ink">
+              Perforá el mes <strong>{due.month}</strong> y el año <strong>{due.year}</strong>
+            </p>
+          ) : (
+            <Alert tone="warn">La verificación no tiene fecha de vencimiento. Revisá la vigencia de la categoría en Configuración.</Alert>
+          )}
+          <PunchGuide data={doc.data} fullNumber={doc.full_number} />
+        </div>
+      </>
+    );
+  }
+
   return (
     <>
       {/* Tamaño de página exacto del formato configurado */}
       <style>{`@page { size: ${width_mm}mm ${height_mm}mm; margin: 0; }`}</style>
-      <PrintToolbar
-        id={doc.id}
-        title={`${doc.kind_name} ${doc.full_number}`}
-        subtitle={mode === "punch" ? "No se imprime: se perfora el mes y el año de vencimiento" : doc.layout ? `Formato: ${doc.template_name} v${doc.template_version} · ${width_mm} × ${height_mm} mm` : "Sin formato activo: se usa una plantilla de respaldo"}
-        mode={mode ?? "normal"}
-        hasBack={hasBack}
-        printCount={doc.print_count}
-        backPrintCount={doc.back_print_count}
-        voided={voided}
-        canPrint={can(session, "documentos.emitir")}
-        canReprint={can(session, "documentos.reimprimir")}
-      />
+      {toolbar}
       {!voided && (missing.length > 0 || (needsPhoto && !photoUrl) || mode === "preprinted") && (
         <div className="no-print mx-auto flex max-w-4xl flex-col gap-3 px-4 pt-6">
           {mode === "preprinted" && (

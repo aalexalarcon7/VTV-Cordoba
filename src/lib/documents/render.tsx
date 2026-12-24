@@ -105,7 +105,7 @@ export function DocumentRender({ layout, data, fullNumber, voided, side = "front
       style={{ width: `${page.width_mm}mm`, height: `${page.height_mm}mm`, borderRadius: page.shape === "circle" ? "50%" : undefined }}
     >
       {page.mode === "punch" ? (
-        <PunchGuide validUntil={get(data, "inspection.valid_until") as string | null} fullNumber={fullNumber} />
+        <PunchGuide data={data} fullNumber={fullNumber} />
       ) : (
         <>
           {elements.some((el) => el.guide) && (
@@ -178,25 +178,79 @@ function ElementRender({ el, data, fullNumber, photoUrl, blank }: { el: Template
   }
 }
 
-/** Esquema de la oblea preimpresa con el mes y el año a perforar. */
-function PunchGuide({ validUntil, fullNumber }: { validUntil: string | null; fullNumber: string }) {
-  const year = validUntil ? Number(validUntil.slice(0, 4)) : null;
-  const month = validUntil ? Number(validUntil.slice(5, 7)) : null;
-  const cell = (label: number, on: boolean) => (
-    <span key={label} className={`flex items-center justify-center rounded-full border font-semibold ${on ? "border-black bg-black text-white" : "border-transparent text-[#7c8a93]"}`}>
-      {label}
-    </span>
-  );
+/** Mes y año de vencimiento, que son los que se perforan en la oblea. */
+export function punchDate(data: Data): { month: number; year: number } | null {
+  const value = get(data, "inspection.valid_until");
+  return isBlank(value) ? null : { year: Number(String(value).slice(0, 4)), month: Number(String(value).slice(5, 7)) };
+}
+
+/**
+ * Esquema de la oblea preimpresa, con la misma disposición que la real y el
+ * mes y el año a perforar marcados. Es una guía en pantalla: no se imprime.
+ */
+export function PunchGuide({ data, fullNumber }: { data: Data; fullNumber: string }) {
+  const due = punchDate(data);
+  const line = "#5f7480";
+  const top = 20;
+  const row = 14;
+  const height = row * 6;
+  const yearRow = (height - row) / 3;
+
+  const cell = (label: number, x: number, y: number, w: number, h: number, on: boolean, radius: number) => {
+    const cx = x + w / 2;
+    const cy = y + h / 2;
+    return (
+      <g key={label}>
+        <rect x={x} y={y} width={w} height={h} fill="#fff" stroke={line} strokeWidth={0.7} />
+        {on && <circle cx={cx} cy={cy} r={radius} fill="#111" />}
+        <text x={cx} y={cy} dy="0.35em" textAnchor="middle" fontSize={7.5} fontWeight={600} fill={on ? "#fff" : line}>
+          {label}
+        </text>
+      </g>
+    );
+  };
+
   return (
-    <div className="flex h-full gap-[4mm] p-[4mm]">
-      <div className="flex min-w-0 flex-1 flex-col justify-between">
-        <span className="text-[8pt] text-[#7c8a93]">Oblea N°</span>
-        <span className="font-mono text-[15pt] font-semibold">{fullNumber}</span>
-        <span className="text-[8pt]">{month && year ? `Perforar mes ${month} y año ${year}` : "Sin fecha de vencimiento"}</span>
-      </div>
-      <div className="grid w-[24mm] grid-flow-col grid-cols-2 grid-rows-6 gap-[0.6mm] text-[10pt]">{Array.from({ length: 12 }, (_, i) => cell(i + 1, i + 1 === month))}</div>
-      <div className="grid w-[20mm] grid-rows-3 gap-[3mm] text-[11pt]">{year && [year - 1, year, year + 1].map((y) => cell(y, y === year))}</div>
-    </div>
+    <svg
+      viewBox="0 0 210 124"
+      className="block h-full w-full"
+      role="img"
+      aria-label={due ? `Oblea ${fullNumber}: perforar mes ${due.month} y año ${due.year}` : `Oblea ${fullNumber} sin fecha de vencimiento`}
+    >
+      <rect x={1} y={1} width={208} height={122} rx={7} fill="#fff" stroke="#c9d2d7" />
+      <text x={105} y={13} textAnchor="middle" fontSize={7.5} fontWeight={700} letterSpacing={0.6} fill={line}>
+        REVISIÓN TÉCNICA OBLIGATORIA
+      </text>
+      <rect x={10} y={top} width={92} height={height} fill="#fff" stroke={line} strokeWidth={1.5} />
+      <text x={18} y={top + 14} fontSize={6.5} fill={line}>
+        Oblea N°
+      </text>
+      <text x={18} y={top + 31} fontSize={Math.min(15, 125 / fullNumber.length)} fontWeight={700} fill="#111" style={{ fontFamily: "var(--font-mono)" }}>
+        {fullNumber}
+      </text>
+      <text x={18} y={top + 60} fontSize={6.5} fill={line}>
+        Dominio
+      </text>
+      <text x={18} y={top + 73} fontSize={11} fontWeight={600} fill="#111" style={{ fontFamily: "var(--font-mono)" }}>
+        {format(get(data, "vehicle.plate"), "plate")}
+      </text>
+      <rect x={102} y={top} width={16} height={height} fill={line} stroke={line} strokeWidth={1.5} />
+      {[..."VENCE"].map((letter, i) => (
+        <text key={i} x={110} y={top + 13 + i * 14.5} dy="0.35em" textAnchor="middle" fontSize={9} fontWeight={700} fill="#fff">
+          {letter}
+        </text>
+      ))}
+      {Array.from({ length: 12 }, (_, i) => cell(i + 1, i < 6 ? 118 : 136, top + (i % 6) * row, 18, row, due?.month === i + 1, 6.2))}
+      <rect x={154} y={top} width={46} height={row} fill="#fff" stroke={line} strokeWidth={0.7} />
+      <text x={177} y={top + row / 2} dy="0.35em" textAnchor="middle" fontSize={7.5} fontWeight={700} fill={line}>
+        AÑO
+      </text>
+      {due && [due.year - 1, due.year, due.year + 1].map((y, i) => cell(y, 154, top + row + i * yearRow, 46, yearRow, y === due.year, 10.5))}
+      <rect x={118} y={top} width={82} height={height} fill="none" stroke={line} strokeWidth={1.5} />
+      <text x={105} y={115} textAnchor="middle" fontSize={5.5} fill={line}>
+        Guía en pantalla: lo negro es lo que se perfora
+      </text>
+    </svg>
   );
 }
 
