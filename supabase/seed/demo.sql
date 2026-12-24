@@ -354,5 +354,14 @@ begin
   perform public.expense_create(jsonb_build_object('category_id', (select id from public.expense_categories where code = 'mantenimiento'),
             'payment_method_id', v_cash, 'amount_cents', 1240000, 'description', 'Focos para la línea 1', 'box_code', 'caja_chica'));
 
+  -- Pagos: uno mensual, uno vencido y uno ya pagado por transferencia.
+  perform public.obligation_save(jsonb_build_object('name', 'Internet y telefonía', 'category_id', (select id from public.expense_categories where code = 'servicios'),
+            'amount_cents', 7800000, 'due_on', private.business_date() + 5, 'every_months', 1));
+  perform public.obligation_save(jsonb_build_object('name', 'Servicio de limpieza', 'category_id', (select id from public.expense_categories where code = 'servicios'),
+            'due_on', private.business_date() - 3, 'notes', 'Esperando la factura'));
+  v_r := public.obligation_save(jsonb_build_object('name', 'Calibración de equipos', 'category_id', (select id from public.expense_categories where code = 'mantenimiento'),
+            'amount_cents', 9500000, 'due_on', private.business_date() - 1));
+  perform public.obligation_pay(jsonb_build_object('id', v_r ->> 'id', 'payment_method_id', v_transfer, 'amount_cents', 9500000));
+
   perform set_config('request.jwt.claims', '', true);
 end $$;

@@ -67,7 +67,7 @@ export default async function FinanceConfigPage() {
               cell: (r) => (
                 <span className="flex flex-wrap items-center gap-2">
                   <span className="font-medium text-ink">{r.name}</span>
-                  {!r.affects_profit && <Badge tone="muted">No resta resultado</Badge>}
+                  {!r.affects_profit && <Badge>No resta resultado</Badge>}
                 </span>
               ),
             },

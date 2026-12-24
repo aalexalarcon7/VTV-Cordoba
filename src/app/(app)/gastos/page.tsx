@@ -2,11 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Receipt } from "lucide-react";
 import { can, requirePermission } from "@/server/auth/session";
+import { expenseOptions } from "@/server/expense-options";
 import { rpc } from "@/server/rpc";
 import { Alert, Badge, Card, EmptyState, PageHeader } from "@/components/ui/display";
 import { DataTable, FilterBar, FilterField, Pagination, filterControl } from "@/components/ui/data-table";
 import { cn, formatDate, formatMoney } from "@/lib/format";
-import type { Catalog } from "../verificaciones/types";
 import { AnnulExpenseButton, NewExpenseButton } from "./expense-forms";
 
 export const metadata: Metadata = { title: "Gastos" };
@@ -24,12 +24,7 @@ export default async function ExpensesPage({ searchParams }: PageProps<"/gastos"
     category_id: typeof sp.category_id === "string" && sp.category_id ? sp.category_id : undefined,
   };
   const page = Number(typeof sp.page === "string" ? sp.page : 1) || 1;
-  const [data, catalog] = await Promise.all([rpc<ListResult>("expenses_list", { ...params, page, page_size: 25 }), rpc<Catalog>("inspection_catalog")]);
-  const boxes =
-    can(session, "caja.ver") && can(session, "gastos.registrar")
-      ? (await rpc<{ boxes: { code: string; name: string; kind: string }[] }>("cash_overview")).boxes.sort((a, b) => Number(b.kind === "principal") - Number(a.kind === "principal"))
-      : [];
-  const methods = catalog.payment_methods.filter((m) => m.kind !== "cuenta_corriente").map((m) => ({ id: m.id, name: m.name, physical: m.affects_physical_cash }));
+  const [data, { methods, boxes }] = await Promise.all([rpc<ListResult>("expenses_list", { ...params, page, page_size: 25 }), expenseOptions(session)]);
 
   return (
     <>
@@ -81,17 +76,17 @@ export default async function ExpensesPage({ searchParams }: PageProps<"/gastos"
           empty={<EmptyState icon={<Receipt className="size-6" />} title="Sin gastos en el período" />}
           columns={[
             { key: "date", header: "Fecha", cell: (r) => <span className="num text-ink-soft">{formatDate(r.business_date)}</span> },
-            { key: "cat", header: "Categoría", cell: (r) => <span className="flex items-center gap-2">{r.category}{!r.affects_profit && <Badge tone="muted">No resta resultado</Badge>}</span>, hideBelow: "sm" },
+            { key: "cat", header: "Categoría", cell: (r) => <span className="flex items-center gap-2">{r.category}{!r.affects_profit && <Badge>No resta resultado</Badge>}</span>, hideBelow: "sm" },
             { key: "desc", header: "Descripción", cell: (r) => <span className={cn("block max-w-[300px] truncate", r.status !== "vigente" && "text-ink-subtle line-through")}>{r.description}</span> },
             { key: "method", header: "Medio", cell: (r) => <span className="text-ink-soft">{r.method}</span>, hideBelow: "md" },
-            { key: "by", header: "Usuario", cell: (r) => <span className="text-ink-subtle">{r.created_by}</span>, hideBelow: "lg" },
+            { key: "by", header: "Usuario", cell: (r) => <span className="text-ink-subtle">{r.created_by}</span>, hideBelow: "lg", className: "max-xl:hidden" },
             { key: "amount", header: "Importe", align: "right", cell: (r) => <span className={cn("num font-medium", r.status !== "vigente" && "text-ink-subtle line-through")}>{formatMoney(r.amount_cents)}</span> },
             {
               key: "actions",
               header: <span className="sr-only">Acciones</span>,
               align: "right",
               cell: (r) =>
-                r.status !== "vigente" ? <Badge tone="muted">Anulado</Badge> : can(session, "gastos.anular") && r.source === "manual" ? <AnnulExpenseButton id={r.id} label={`N° ${r.number}`} /> : null,
+                r.status !== "vigente" ? <Badge tone="muted">Anulado</Badge> : can(session, "gastos.anular") && r.source === "manual" ? <AnnulExpenseButton id={r.id} label={`N° ${r.number}`} /> : r.source === "obligacion" ? <Link href="/pagos-vencimientos/historial" className="whitespace-nowrap text-xs font-medium text-brand hover:underline">Ver pago</Link> : null,
             },
           ]}
         />

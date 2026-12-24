@@ -71,7 +71,15 @@ export type RpcName =
   | "petty_cash_report_review"
   | "period_close_month"
   | "dashboard_summary"
-  | "report_summary";
+  | "report_summary"
+  | "obligations_overview"
+  | "obligations_history"
+  | "obligation_save"
+  | "obligation_series_update"
+  | "obligation_series_end"
+  | "obligation_cancel"
+  | "obligation_pay"
+  | "obligation_unpay";
 
 export class AppError extends Error {
   constructor(
