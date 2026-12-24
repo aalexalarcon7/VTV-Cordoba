@@ -69,8 +69,8 @@ export type InspectionDetail = {
     driver_name: string | null;
     driver_doc: string | null;
   };
-  vehicle: { plate: string; brand: string | null; model: string | null; year: number | null; chassis_number: string | null; engine_number: string | null };
-  owner: { doc_type: string; doc_number: string; full_name: string; phone: string | null; email: string | null } | null;
+  vehicle: { plate: string; year?: number | null } & Partial<Record<"brand" | "model" | "chassis_number" | "engine_number" | "engine_brand" | "body_brand" | "body_type" | "fuel", string | null>>;
+  owner: ({ doc_type: string; doc_number: string; full_name: string } & Partial<Record<"phone" | "email" | "address" | "city" | "province" | "postal_code", string | null>>) | null;
   category: { id: string; code: string; name: string };
   line: { id: string; name: string } | null;
   created_by_name: string | null;
@@ -91,7 +91,15 @@ export type InspectionDetail = {
     settlement_status: string;
     account: string | null;
   }[];
-  documents: { id: string; kind: string; kind_name: string; full_number: string; status: string; print_count: number; mode: string | null; issued_at: string }[];
+  documents: { id: string; kind: string; kind_name: string; full_number: string; status: string; print_count: number; outdated: boolean; mode: string | null; issued_at: string }[];
   photo: { id: string; created_at: string } | null;
-  events: { event: string; from_status: string | null; to_status: string | null; actor: string | null; occurred_at: string }[];
+  events: {
+    event: string;
+    from_status: string | null;
+    to_status: string | null;
+    actor: string | null;
+    occurred_at: string;
+    /** Solo en las correcciones de datos. */
+    data: { reason: string | null; changes: { field: string; from: string | null; to: string | null }[] } | null;
+  }[];
 };

@@ -24,6 +24,7 @@ export type RpcName =
   | "inspection_finalize"
   | "inspection_annul"
   | "inspection_get"
+  | "inspection_correct"
   | "inspection_photo_authorize"
   | "inspection_photo_add"
   | "inspection_photo_get"

@@ -10,6 +10,46 @@ export const plateSchema = z
   .transform(normalizePlate)
   .refine(isValidPlate, "Dominio inválido (formatos: AA123BB, ABC123, A123BCD, 123ABC).");
 
+/** Datos del vehículo, el titular y quien lo trae. */
+const dataShape = {
+  vehicle: z.object({
+    brand: optional(z.string().max(60)),
+    model: optional(z.string().max(60)),
+    year: z.preprocess((v) => (v === "" || v === null ? undefined : Number(v)), z.number().int().min(1900).max(2100).optional()),
+    chassis_number: optional(z.string().max(40)),
+    engine_number: optional(z.string().max(40)),
+    engine_brand: optional(z.string().max(60)),
+    body_brand: optional(z.string().max(60)),
+    body_type: optional(z.string().max(60)),
+    fuel: optional(z.string().max(30)),
+  }),
+  owner: z.object({
+    doc_type: z.enum(["DNI", "CUIT", "CUIL", "PASAPORTE", "OTRO"]),
+    doc_number: z
+      .string()
+      .transform((v) => v.replace(/[^A-Za-z0-9]/g, "").toUpperCase())
+      .pipe(z.string().min(4, "Documento inválido.").max(20, "Documento inválido.")),
+    full_name: z.string().trim().min(2, "Ingresá el nombre del titular.").max(120),
+    phone: z.preprocess(
+      (v) => (typeof v === "string" ? v.replace(/[^\d+]/g, "") || undefined : v),
+      z.string().regex(/^\+?\d{8,15}$/, "Teléfono inválido (solo números, con característica).").optional(),
+    ),
+    email: optional(z.email("Correo inválido.")),
+    address: optional(z.string().max(160)),
+    city: optional(z.string().max(80)),
+    province: optional(z.string().max(80)),
+    postal_code: optional(z.string().max(10)),
+  }),
+  driver: z
+    .object({
+      full_name: z.string().trim().min(2, "Ingresá el nombre de quien trae el vehículo.").max(120),
+      doc_number: z.string().trim().min(4, "Documento inválido.").max(20, "Documento inválido."),
+    })
+    .optional(),
+};
+
+export const correctInspectionSchema = z.object({ id: z.uuid(), reason: optional(z.string().trim().max(300)), ...dataShape });
+
 export const createInspectionSchema = z
   .object({
     plate: plateSchema,
@@ -19,40 +59,7 @@ export const createInspectionSchema = z
     line_id: z.uuid().optional(),
     inspector_id: z.uuid().optional(),
     whatsapp_consent: z.boolean().optional(),
-    vehicle: z.object({
-      brand: optional(z.string().max(60)),
-      model: optional(z.string().max(60)),
-      year: z.preprocess((v) => (v === "" || v === null ? undefined : Number(v)), z.number().int().min(1900).max(2100).optional()),
-      chassis_number: optional(z.string().max(40)),
-      engine_number: optional(z.string().max(40)),
-      engine_brand: optional(z.string().max(60)),
-      body_brand: optional(z.string().max(60)),
-      body_type: optional(z.string().max(60)),
-      fuel: optional(z.string().max(30)),
-    }),
-    owner: z.object({
-      doc_type: z.enum(["DNI", "CUIT", "CUIL", "PASAPORTE", "OTRO"]),
-      doc_number: z
-        .string()
-        .transform((v) => v.replace(/[^A-Za-z0-9]/g, "").toUpperCase())
-        .pipe(z.string().min(4, "Documento inválido.").max(20, "Documento inválido.")),
-      full_name: z.string().trim().min(2, "Ingresá el nombre del titular.").max(120),
-      phone: z.preprocess(
-        (v) => (typeof v === "string" ? v.replace(/[^\d+]/g, "") || undefined : v),
-        z.string().regex(/^\+?\d{8,15}$/, "Teléfono inválido (solo números, con característica).").optional(),
-      ),
-      email: optional(z.email("Correo inválido.")),
-      address: optional(z.string().max(160)),
-      city: optional(z.string().max(80)),
-      province: optional(z.string().max(80)),
-      postal_code: optional(z.string().max(10)),
-    }),
-    driver: z
-      .object({
-        full_name: z.string().trim().min(2, "Ingresá el nombre de quien trae el vehículo.").max(120),
-        doc_number: z.string().trim().min(4, "Documento inválido.").max(20, "Documento inválido."),
-      })
-      .optional(),
+    ...dataShape,
   })
   .superRefine((v, ctx) => {
     if (v.kind === "inicial" && !v.category_id) ctx.addIssue({ code: "custom", path: ["category_id"], message: "Seleccioná la categoría." });

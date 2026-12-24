@@ -5,6 +5,7 @@ import { saveInspectionPhoto } from "@/server/photos";
 import { rpc, runAction, type ActionResult } from "@/server/rpc";
 import {
   annulSchema,
+  correctInspectionSchema,
   createInspectionSchema,
   fieldErrors,
   finalizeSchema,
@@ -36,6 +37,14 @@ export async function recordResultAction(input: unknown): Promise<ActionResult<u
   if (!parsed.success) return invalid(fieldErrors(parsed.error));
   const result = await runAction(() => rpc("inspection_record_result", parsed.data));
   if (result.ok) revalidatePath(`/verificaciones/${parsed.data.id}`);
+  return result;
+}
+
+export async function correctInspectionAction(input: unknown): Promise<ActionResult<{ changes: number; outdated: number }>> {
+  const parsed = correctInspectionSchema.safeParse(input);
+  if (!parsed.success) return invalid(fieldErrors(parsed.error));
+  const result = await runAction(() => rpc<{ changes: number; outdated: number }>("inspection_correct", parsed.data));
+  if (result.ok) revalidatePath("/", "layout");
   return result;
 }
 

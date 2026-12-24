@@ -16,6 +16,7 @@ type Doc = {
   status: string;
   print_count: number;
   back_print_count: number;
+  outdated: boolean;
   inspection_id: string | null;
   photo: { id: string } | null;
   print_offset: PrintOffset | null;
@@ -85,8 +86,9 @@ export default async function PrintPage({ params }: PageProps<"/documentos/[id]/
       {/* Tamaño de página exacto del formato configurado */}
       <style>{`@page { size: ${width_mm}mm ${height_mm}mm; margin: 0; }`}</style>
       {toolbar}
-      {!voided && (missing.length > 0 || (needsPhoto && !photoUrl) || mode === "preprinted") && (
+      {!voided && (doc.outdated || missing.length > 0 || (needsPhoto && !photoUrl) || mode === "preprinted") && (
         <div className="no-print mx-auto flex max-w-4xl flex-col gap-3 px-4 pt-6">
+          {doc.outdated && <Alert tone="warn" title="Los datos se corrigieron después de imprimir">Este documento conserva los anteriores. Anulalo y emití el reemplazo en un papel nuevo.</Alert>}
           {mode === "preprinted" && (
             <Alert tone="info">
               Poné en la impresora el papel <strong className="font-mono">N° {doc.full_number}</strong>. Lo gris es el papel y no se imprime.

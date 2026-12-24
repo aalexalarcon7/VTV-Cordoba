@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Ban, CircleDot, Pencil, Printer } from "lucide-react";
 import { Button, buttonClass } from "@/components/ui/button";
@@ -46,7 +47,7 @@ export function ResultStep({ detail, catalog, parentDefects }: { detail: Inspect
   );
 }
 
-export function DocumentsList({ documents }: { documents: InspectionDetail["documents"] }) {
+export function DocumentsList({ documents, canAnnul }: { documents: InspectionDetail["documents"]; canAnnul: boolean }) {
   if (documents.length === 0) return <p className="text-sm text-ink-subtle">No se emitió documentación para este resultado.</p>;
   return (
     <ul className="flex flex-col divide-y divide-line-soft">
@@ -73,6 +74,23 @@ export function DocumentsList({ documents }: { documents: InspectionDetail["docu
                 )}
               </a>
             </>
+          )}
+          {d.outdated && (
+            <div className="w-full">
+              <Alert
+                tone="warn"
+                title="Se imprimió con los datos anteriores"
+                action={
+                  canAnnul && (
+                    <Link href={`/documentos?q=${encodeURIComponent(d.full_number)}`} className="shrink-0 text-sm font-medium text-warn underline-offset-2 hover:underline">
+                      Ir a anularlo
+                    </Link>
+                  )
+                }
+              >
+                {canAnnul ? "Anulalo y emití el reemplazo en un papel nuevo." : "Pedile a un responsable que lo anule y emita el reemplazo."}
+              </Alert>
+            </div>
           )}
         </li>
       ))}

@@ -8,6 +8,7 @@ import { Alert, Badge, Card, CardHeader, DefinitionList, Plate, ResultBadge, Sta
 import { SETTLEMENT_STATUS } from "@/lib/domain/labels";
 import { cn, formatDate, formatDateTime, formatMoney } from "@/lib/format";
 import type { Catalog, InspectionDetail } from "../types";
+import { CorrectButton } from "./correct-button";
 import { PhotoCard } from "./photo-card";
 import { AnnulButton, DocumentsList, ResultStep } from "./workspace";
 
@@ -20,7 +21,29 @@ const STEPS = [
   { key: "documentacion", label: "Documentación" },
 ] as const;
 
-const EVENT_LABEL: Record<string, string> = { creada: "Ingreso registrado", cambio_estado: "Cambio de estado", cambio_resultado: "Resultado corregido" };
+const EVENT_LABEL: Record<string, string> = { creada: "Ingreso registrado", cambio_estado: "Cambio de estado", cambio_resultado: "Resultado corregido", correccion: "Datos corregidos" };
+const FIELD_LABEL: Record<string, string> = {
+  "owner.doc_type": "Tipo de documento",
+  "owner.doc_number": "Documento del titular",
+  "owner.full_name": "Titular",
+  "owner.phone": "Teléfono",
+  "owner.email": "Correo",
+  "owner.address": "Domicilio",
+  "owner.city": "Localidad",
+  "owner.province": "Provincia",
+  "owner.postal_code": "Código postal",
+  "vehicle.brand": "Marca",
+  "vehicle.model": "Modelo",
+  "vehicle.year": "Año",
+  "vehicle.chassis_number": "Chasis",
+  "vehicle.engine_number": "Motor",
+  "vehicle.engine_brand": "Marca del motor",
+  "vehicle.body_brand": "Marca de la carrocería",
+  "vehicle.body_type": "Tipo de carrocería",
+  "vehicle.fuel": "Combustible",
+  "driver.full_name": "Lo trae",
+  "driver.doc_number": "Documento de quien lo trae",
+};
 const STATUS_TEXT: Record<string, string> = { en_inspeccion: "en inspección", pendiente_cobro: "pendiente de cobro", finalizada: "finalizada", anulada: "anulada" };
 
 export default async function InspectionPage({ params }: PageProps<"/verificaciones/[id]">) {
@@ -66,7 +89,12 @@ export default async function InspectionPage({ params }: PageProps<"/verificacio
             </p>
           </div>
         </div>
-        {insp.status !== "anulada" && can(session, "verificaciones.anular") && <AnnulButton id={insp.id} number={insp.number} />}
+        {insp.status !== "anulada" && (
+          <div className="flex flex-wrap gap-2">
+            {canWork && (open || can(session, "verificaciones.corregir")) && <CorrectButton detail={detail} />}
+            {can(session, "verificaciones.anular") && <AnnulButton id={insp.id} number={insp.number} />}
+          </div>
+        )}
       </div>
 
       {insp.status !== "anulada" && (
@@ -118,7 +146,7 @@ export default async function InspectionPage({ params }: PageProps<"/verificacio
               <Card>
                 <CardHeader title="Documentación" description={insp.status === "finalizada" ? "Numeración asignada al finalizar" : undefined} />
                 <div className="p-4">
-                  <DocumentsList documents={detail.documents} />
+                  <DocumentsList documents={detail.documents} canAnnul={can(session, "documentos.anular")} />
                 </div>
               </Card>
               <Card>
@@ -202,6 +230,16 @@ export default async function InspectionPage({ params }: PageProps<"/verificacio
                       {formatDateTime(e.occurred_at)}
                       {e.actor ? ` · ${e.actor}` : ""}
                     </p>
+                    {e.data?.reason && <p className="mt-1 text-xs text-ink-soft">Motivo: {e.data.reason}</p>}
+                    {e.data && (
+                      <ul className="mt-1 flex flex-col gap-0.5 text-xs text-ink-soft">
+                        {e.data.changes.map((c) => (
+                          <li key={c.field} className="break-words">
+                            {FIELD_LABEL[c.field] ?? c.field}: <span className="text-ink-subtle">{c.from ?? "vacío"}</span> → <span className="font-medium text-ink">{c.to ?? "vacío"}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
                   </div>
                 </li>
               ))}
