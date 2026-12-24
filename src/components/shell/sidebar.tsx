@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  Archive, Banknote, BookOpen, CalendarClock, Car, ChartColumn, CircleCheck, Clock, Gauge, History, MessageCircle,
+  Banknote, BookOpen, CalendarClock, Car, ChartColumn, CircleCheck, Clock, Gauge, History, MessageCircle,
   Plus, Receipt, Repeat, Settings, ShieldCheck, Stamp, Tag, Users, Wallet, type LucideIcon,
   Lock,
 } from "lucide-react";
@@ -13,7 +13,7 @@ import { BrandMark } from "./brand-mark";
 
 const ICONS: Record<string, LucideIcon> = {
   gauge: Gauge, plus: Plus, car: Car, clock: Clock, repeat: Repeat, stamp: Stamp, wallet: Wallet, receipt: Receipt,
-  book: BookOpen, calendar: CalendarClock, history: History, chart: ChartColumn, archive: Archive, users: Users,
+  book: BookOpen, calendar: CalendarClock, history: History, chart: ChartColumn, users: Users,
   check: CircleCheck, banknote: Banknote, tag: Tag, shield: ShieldCheck, message: MessageCircle, settings: Settings, lock: Lock,
 };
 

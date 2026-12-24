@@ -22,7 +22,8 @@
 | Empleados | Real | Ficha, vínculo con usuario, baja y reingreso. El sueldo se carga desde Sueldos. Falta la documentación adjunta (Storage). |
 | Sueldos | Real | Forma de pago por empleado (mes, quincena o jornal), pagos con gasto automático, adelantos y saldo del mes. No calcula aportes, recibos ni proporcionales. |
 | Asistencia | Prototipo | Postergada: probablemente se integre a un lector de huella. Falta definir el equipo y cómo entrega los registros. |
-| Histórico, Recordatorios | Prototipo | Modelo de datos y permisos listos. Falta la interfaz. |
+| Recordatorios | Prototipo | Modelo de datos y permisos listos. Falta la interfaz. |
+| Histórico | Descartado | La planta usa el sistema desde su apertura: no hay datos anteriores para importar. El permiso `historico.ver` queda en el catálogo sin uso. |
 
 ## Datos de negocio a definir por la planta
 
