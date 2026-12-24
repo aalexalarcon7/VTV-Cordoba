@@ -20,6 +20,12 @@ insert into public.employees (profile_id, full_name, position, hired_on, base_sa
   ('00000000-0000-4000-a000-000000000004', 'Martín Ríos', 'Inspector', '2025-08-11', 98000000);
 insert into public.employees (full_name, position, hired_on, base_salary_cents) values
   ('Carla Benítez', 'Administrativa', '2025-01-06', 90000000);
+update public.employees e set doc_number = v.doc, phone = v.phone
+  from (values ('Laura Méndez', '25111222', '3515550101'), ('Diego Ferreyra', '28333444', '3515550102'), ('Sofía Paz', '35666777', '3515550103'),
+               ('Martín Ríos', '37888999', '3515550104'), ('Carla Benítez', '33222111', '3515550105')) as v(name, doc, phone)
+ where e.full_name = v.name;
+insert into public.employees (full_name, doc_number, position, hired_on, active, ended_on, end_reason) values
+  ('Rubén Castro', '22444555', 'Inspector', '2024-03-01', false, '2026-06-30', 'Se jubiló');
 
 update public.app_settings set value = '{"nombre": "Planta VTV Córdoba (nombre provisorio)", "direccion": "Dirección a definir", "cuit": null, "telefono": null}'
  where key = 'planta.datos';

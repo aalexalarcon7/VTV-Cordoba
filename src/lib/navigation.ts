@@ -43,7 +43,7 @@ export const NAVIGATION: NavGroup[] = [
   {
     label: "Personal",
     items: [
-      { href: "/empleados", label: "Empleados", icon: "users", permission: "empleados.ver", status: "prototipo" },
+      { href: "/empleados", label: "Empleados", icon: "users", permission: "empleados.ver", status: "real" },
       { href: "/asistencia", label: "Asistencia", icon: "check", permission: ["asistencia.gestionar", "asistencia.registrar_propia"], status: "prototipo" },
       { href: "/sueldos", label: "Sueldos", icon: "banknote", permission: "sueldos.ver", status: "prototipo" },
     ],

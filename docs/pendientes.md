@@ -19,7 +19,8 @@
 | Reportes | Real | Ingresos, gastos y resultado comparados con el período anterior o el año pasado; verificaciones por categoría, resultado y línea; ingresos por medio de pago; exportación CSV. |
 | Cierre de mes | Real | Totales, avisos de lo pendiente, cierre y reapertura con motivo. Solo el jefe. |
 | Pagos y vencimientos | Real | Pagos únicos y que se repiten, pago con gasto automático, deshacer e historial. Falta adjuntar comprobantes (Storage). |
-| Histórico, Empleados, Asistencia, Sueldos, Recordatorios | Prototipo | Modelo de datos y permisos listos. Falta la interfaz. |
+| Empleados | Real | Ficha, vínculo con usuario, baja y reingreso. El sueldo base se va a cargar desde Sueldos. Falta la documentación adjunta (Storage). |
+| Histórico, Asistencia, Sueldos, Recordatorios | Prototipo | Modelo de datos y permisos listos. Falta la interfaz. |
 
 ## Datos de negocio a definir por la planta
 
@@ -43,5 +44,5 @@ Hoy figuran como **pendientes** en Configuración o usan valores de demostració
 - Envío automático de invitaciones por correo (requiere un servidor SMTP propio; hoy el jefe comparte el enlace).
 - Supabase Storage para fotos de inspección y comprobantes de transferencias.
 - Editor visual (arrastrar y soltar) de formatos de documentos.
-- Pruebas end-to-end con Playwright del flujo completo (hoy: 77 pruebas automáticas, casi todas de base de datos, y verificación manual en el navegador).
+- Pruebas end-to-end con Playwright del flujo completo (hoy: 81 pruebas automáticas, casi todas de base de datos, y verificación manual en el navegador).
 - Despliegue en Vercel (no realizado por indicación).
