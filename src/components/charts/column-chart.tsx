@@ -30,7 +30,9 @@ export function ColumnChart({
   const max = useMemo(() => niceMax(Math.max(1, ...data.map((d) => d.value))), [data]);
   const ticks = [max, max / 2, 0];
   const n = Math.max(1, data.length);
-  const labelEvery = n > 16 ? Math.ceil(n / 8) : 1;
+  // En el ancho de un celular entran unos 56 caracteres de eje; el resto se saltea.
+  const labelChars = Math.max(1, ...data.map((d) => d.shortLabel.length)) + 1;
+  const labelEvery = Math.max(n > 16 ? Math.ceil(n / 8) : 1, Math.ceil((n * labelChars) / 56));
   const a = active !== null ? data[active] : null;
   const axis = formatAxis ?? format;
 
@@ -89,7 +91,7 @@ export function ColumnChart({
       </div>
       <div className="ml-12 mt-1.5 flex" aria-hidden>
         {data.map((d, i) => (
-          <span key={d.key} className={cn("flex-1 truncate text-center text-[11px] text-ink-faint", i % labelEvery !== 0 && "invisible")}>
+          <span key={d.key} className={cn("flex min-w-0 flex-1 justify-center whitespace-nowrap text-[11px] text-ink-faint", i % labelEvery !== 0 && "invisible")}>
             {d.shortLabel}
           </span>
         ))}

@@ -35,7 +35,7 @@ export const NAVIGATION: NavGroup[] = [
     label: "Análisis",
     items: [
       { href: "/verificaciones/historial", label: "Historial", icon: "history", permission: "verificaciones.ver_todas", status: "real" },
-      { href: "/reportes", label: "Reportes", icon: "chart", permission: "reportes.ver", status: "prototipo" },
+      { href: "/reportes", label: "Reportes", icon: "chart", permission: "reportes.ver", status: "real" },
       { href: "/historico", label: "Histórico", icon: "archive", permission: "historico.ver", status: "prototipo" },
     ],
   },

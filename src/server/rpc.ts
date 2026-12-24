@@ -70,7 +70,8 @@ export type RpcName =
   | "petty_cash_report_create"
   | "petty_cash_report_review"
   | "period_close_month"
-  | "dashboard_summary";
+  | "dashboard_summary"
+  | "report_summary";
 
 export class AppError extends Error {
   constructor(

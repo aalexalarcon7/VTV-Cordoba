@@ -15,6 +15,7 @@ export function StackedBar({ segments, valueFormat, ariaLabel }: { segments: Seg
   const [active, setActive] = useState<string | null>(null);
   const total = segments.reduce((s, x) => s + x.value, 0);
   const pct = (v: number) => (total > 0 ? (v / total) * 100 : 0);
+  const share = (v: number) => `${pct(v).toLocaleString("es-AR", { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%`;
   const visible = segments.filter((s) => s.value > 0);
 
   return (
@@ -27,7 +28,7 @@ export function StackedBar({ segments, valueFormat, ariaLabel }: { segments: Seg
             style={{ width: `${pct(s.value)}%`, background: s.color, opacity: active === null || active === s.key ? 1 : 0.4 }}
             onMouseEnter={() => setActive(s.key)}
             onMouseLeave={() => setActive(null)}
-            title={`${s.label}: ${format(s.value)} (${pct(s.value).toFixed(1)}%)`}
+            title={`${s.label}: ${format(s.value)} (${share(s.value)})`}
           />
         ))}
       </div>
@@ -42,7 +43,7 @@ export function StackedBar({ segments, valueFormat, ariaLabel }: { segments: Seg
             <span className="size-2.5 shrink-0 rounded-[2px]" style={{ background: s.color }} aria-hidden />
             <span className="min-w-0 flex-1 truncate text-ink-soft">{s.label}</span>
             <span className="num font-medium text-ink">{format(s.value)}</span>
-            <span className="num w-12 text-right text-xs text-ink-subtle">{pct(s.value).toFixed(1)}%</span>
+            <span className="num w-12 text-right text-xs text-ink-subtle">{share(s.value)}</span>
           </li>
         ))}
       </ul>
