@@ -15,7 +15,7 @@
 | Tarifas | Real | Consulta y alta de valores con vigencia futura. Las categorías se administran en Configuración. |
 | Usuarios | Parcial | Cambio de rol y activación. El alta con invitación requiere Supabase (servicio en el servidor). |
 | Configuración | Real | Categorías, líneas, defectos, lotes de numeración, reglas de emisión, formatos versionados con vista previa, categorías de gasto y cuentas bancarias. Los parámetros generales se editan como JSON técnico (faltan formularios específicos). |
-| Cuentas corrientes | Parcial | Alta y edición de cuentas con límite de crédito, saldo y último movimiento. Faltan el registro de pagos, el estado de cuenta y las alertas de mora. |
+| Cuentas corrientes | Real | Cuentas con límite de crédito, pagos (con anulación), estado de cuenta por período imprimible y deuda vencida. |
 | Pagos y vencimientos, Reportes, Histórico, Empleados, Asistencia, Sueldos, Recordatorios | Prototipo | Modelo de datos y permisos listos. Falta la interfaz. |
 
 ## Datos de negocio a definir por la planta
@@ -26,6 +26,7 @@ Hoy figuran como **pendientes** en Configuración o usan valores de demostració
 - Tarifas reales por categoría y concepto (verificación y reinspección).
 - Plazo y cobro de la reinspección para Condicional y Rechazado (`reinspeccion.condicional`, `reinspeccion.rechazado`).
 - Meses de vigencia por categoría.
+- Plazo de pago de las cuentas corrientes (`cuentas.plazo_pago_dias`); sin él no se calcula la mora.
 - Qué documento se emite para cada resultado (`document_rules`).
 - Formatos de oblea y formulario (medidas, campos, posiciones). Las plantillas actuales son provisorias.
 - Series y rangos de numeración reales.
@@ -39,5 +40,5 @@ Hoy figuran como **pendientes** en Configuración o usan valores de demostració
 - Alta de usuarios desde la app (ruta de servidor con service role, nunca en el cliente).
 - Supabase Storage para fotos de inspección y comprobantes de transferencias.
 - Editor visual (arrastrar y soltar) de formatos de documentos.
-- Pruebas end-to-end con Playwright del flujo completo (hoy: 29 pruebas de base de datos y verificación manual en el navegador).
+- Pruebas end-to-end con Playwright del flujo completo (hoy: 46 pruebas de base de datos y verificación manual en el navegador).
 - Despliegue en Vercel (no realizado por indicación).

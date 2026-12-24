@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: "Configuración · Parámetros" };
 
 type Setting = { key: string; value: unknown; description: string | null; is_pending: boolean; updated_at: string };
 
-const GROUPS: Record<string, string> = { planta: "Planta", reinspeccion: "Reinspecciones", documentos: "Documentación", comunicaciones: "Comunicaciones" };
+const GROUPS: Record<string, string> = { planta: "Planta", reinspeccion: "Reinspecciones", documentos: "Documentación", cuentas: "Cuentas corrientes", comunicaciones: "Comunicaciones" };
 
 export default async function SettingsPage() {
   const session = await requirePermission("configuracion.ver");

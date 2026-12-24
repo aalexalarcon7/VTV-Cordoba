@@ -22,6 +22,7 @@ insert into public.employees (full_name, position, hired_on, base_salary_cents) 
 update public.app_settings set value = '{"nombre": "Planta VTV Córdoba (nombre provisorio)", "direccion": "Dirección a definir", "cuit": null, "telefono": null}'
  where key = 'planta.datos';
 -- Valores demo, pero siguen marcados como pendientes de definir.
+update public.app_settings set value = '10' where key = 'cuentas.plazo_pago_dias';
 update public.app_settings set value = '{"plazo_dias": 30, "cobra": false}' where key = 'reinspeccion.condicional';
 update public.app_settings set value = '{"plazo_dias": 60, "cobra": true}' where key = 'reinspeccion.rechazado';
 
@@ -335,6 +336,13 @@ begin
   perform public.inspection_record_result(jsonb_build_object('id', v_r ->> 'id', 'result', 'aprobado'));
   perform public.inspection_finalize(jsonb_build_object('id', v_r ->> 'id', 'idempotency_key', gen_random_uuid(),
            'lines', jsonb_build_array(jsonb_build_object('method_id', v_transfer, 'amount_cents', v_r -> 'amount_cents', 'reference', 'Op. 90122'))));
+
+  -- Pagos de cuentas corrientes registrados hoy por el gerente (mitad de la deuda).
+  perform set_config('request.jwt.claims', '{"sub": "00000000-0000-4000-a000-000000000002", "role": "authenticated"}', true);
+  perform public.account_payment_create(jsonb_build_object('account_id', x.account_id, 'method_id', v_transfer,
+            'amount_cents', x.balance / 2, 'reference', 'Op. 90355', 'idempotency_key', gen_random_uuid()))
+  from (select account_id, sum(amount_cents)::bigint as balance from public.account_entries group by account_id) x
+  where x.balance > 1;
 
   perform set_config('request.jwt.claims', '', true);
 end $$;

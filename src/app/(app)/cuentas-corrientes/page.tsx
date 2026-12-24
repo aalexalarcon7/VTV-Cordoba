@@ -1,28 +1,18 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { BookOpen, Plus } from "lucide-react";
 import { can, requirePermission } from "@/server/auth/session";
 import { rpc } from "@/server/rpc";
-import { Badge, Card, EmptyState, PageHeader, StatTile } from "@/components/ui/display";
+import { Alert, Badge, Card, EmptyState, PageHeader, StatTile } from "@/components/ui/display";
 import { DataTable, FilterBar, FilterField, filterControl } from "@/components/ui/data-table";
 import { cn, formatDate, formatInt, formatMoney } from "@/lib/format";
 import { saveCustomerAccountAction } from "../configuracion/actions";
 import { EntityDialog, type FieldDef } from "../configuracion/entity-dialog";
+import type { Account, AccountStatus } from "./types";
 
 export const metadata: Metadata = { title: "Cuentas corrientes" };
 
-type Account = {
-  id: string;
-  name: string;
-  tax_id: string | null;
-  phone: string | null;
-  email: string | null;
-  credit_limit_cents: number | null;
-  notes: string | null;
-  active: boolean;
-  balance_cents: number;
-  entries: number;
-  last_movement: string | null;
-};
+type Row = Account & AccountStatus;
 
 const FIELDS: FieldDef[] = [
   { name: "name", label: "Razón social / nombre", required: true, span: 2 },
@@ -40,9 +30,11 @@ export default async function CustomerAccountsPage({ searchParams }: PageProps<"
   const session = await requirePermission("cuentas.ver");
   const sp = await searchParams;
   const q = typeof sp.q === "string" ? sp.q.trim() : "";
-  const accounts = await rpc<Account[]>("customer_accounts_list", { q: q || undefined });
+  const accounts = await rpc<Row[]>("customer_accounts_list", { q: q || undefined });
   const manage = can(session, "cuentas.gestionar");
   const totalDebt = accounts.reduce((s, a) => s + Math.max(0, a.balance_cents), 0);
+  const overdueRows = accounts.filter((a) => (a.overdue_cents ?? 0) > 0);
+  const termMissing = accounts.some((a) => a.overdue_cents === null);
   const overLimit = accounts.filter((a) => a.credit_limit_cents !== null && a.balance_cents > a.credit_limit_cents * 0.9).length;
 
   return (
@@ -65,9 +57,32 @@ export default async function CustomerAccountsPage({ searchParams }: PageProps<"
         }
       />
 
+      {termMissing && (
+        <div className="mb-4">
+          <Alert
+            tone="info"
+            title="Falta definir el plazo de pago"
+            action={
+              can(session, "configuracion.gestionar") ? (
+                <Link href="/configuracion" className="shrink-0 text-sm font-medium text-info underline-offset-2 hover:underline">
+                  Configurar
+                </Link>
+              ) : undefined
+            }
+          >
+            Con el plazo cargado en Configuración, el sistema avisa qué cuentas tienen deuda vencida.
+          </Alert>
+        </div>
+      )}
+
       <Card className="mb-5">
         <div className="grid grid-cols-1 divide-line-soft sm:grid-cols-3 sm:divide-x max-sm:[&>*]:border-b max-sm:[&>*]:border-line-soft">
-          <StatTile label="Cuentas activas" value={formatInt(accounts.filter((a) => a.active).length)} detail={`${formatInt(accounts.length)} en total`} />
+          <StatTile
+            label="Deuda vencida"
+            tone={overdueRows.length > 0 ? "bad" : undefined}
+            value={termMissing ? "—" : formatMoney(overdueRows.reduce((s, a) => s + a.overdue_cents!, 0))}
+            detail={termMissing ? "Plazo sin definir" : overdueRows.length === 1 ? "1 cuenta en mora" : `${formatInt(overdueRows.length)} cuentas en mora`}
+          />
           <StatTile label="Saldo a cobrar" value={formatMoney(totalDebt)} detail="Suma de saldos deudores" />
           <StatTile label="Cerca o sobre el límite" value={formatInt(overLimit)} detail="Saldo mayor al 90 % del límite" />
         </div>
@@ -89,9 +104,12 @@ export default async function CustomerAccountsPage({ searchParams }: PageProps<"
               key: "name",
               header: "Cuenta",
               cell: (r) => (
-                <div className="min-w-0 max-w-[280px]">
-                  <p className={cn("truncate font-medium", r.active ? "text-ink" : "text-ink-subtle")}>{r.name}</p>
+                <div className="min-w-0 max-w-[280px] py-1.5">
+                  <Link href={`/cuentas-corrientes/${r.id}`} className={cn("block truncate font-medium hover:underline", r.active ? "text-brand" : "text-ink-subtle")}>
+                    {r.name}
+                  </Link>
                   <p className="truncate text-xs text-ink-subtle">{[r.tax_id, r.phone].filter(Boolean).join(" · ") || "—"}</p>
+                  {!r.active && <Badge tone="muted">Inactiva</Badge>}
                 </div>
               ),
             },
@@ -102,6 +120,22 @@ export default async function CustomerAccountsPage({ searchParams }: PageProps<"
               cell: (r) => (
                 <span className={cn("num font-medium", r.balance_cents > 0 ? "text-ink" : "text-ink-subtle")}>{formatMoney(r.balance_cents)}</span>
               ),
+            },
+            {
+              key: "overdue",
+              header: "Vencido",
+              align: "right",
+              cell: (r) =>
+                (r.overdue_cents ?? 0) > 0 ? (
+                  <div>
+                    <p className="num font-medium text-bad">{formatMoney(r.overdue_cents)}</p>
+                    <p className="text-xs text-ink-subtle">
+                      hace {formatInt(r.overdue_days)} {r.overdue_days === 1 ? "día" : "días"}
+                    </p>
+                  </div>
+                ) : (
+                  <span className="text-ink-faint">—</span>
+                ),
             },
             {
               key: "limit",
@@ -116,7 +150,6 @@ export default async function CustomerAccountsPage({ searchParams }: PageProps<"
               hideBelow: "sm",
             },
             { key: "last", header: "Último movimiento", cell: (r) => <span className="num text-ink-subtle">{r.last_movement ? formatDate(r.last_movement) : "—"}</span>, hideBelow: "md" },
-            { key: "status", header: "Estado", cell: (r) => (r.active ? <Badge tone="ok">Activa</Badge> : <Badge tone="muted">Inactiva</Badge>), hideBelow: "md" },
             {
               key: "actions",
               header: <span className="sr-only">Acciones</span>,
@@ -147,9 +180,6 @@ export default async function CustomerAccountsPage({ searchParams }: PageProps<"
             },
           ]}
         />
-        <p className="border-t border-line-soft px-4 py-3 text-xs text-ink-subtle">
-          Próxima etapa: registrar pagos de la cuenta, estado de cuenta por período y alertas de mora.
-        </p>
       </Card>
     </>
   );

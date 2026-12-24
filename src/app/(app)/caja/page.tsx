@@ -35,7 +35,7 @@ export default async function CashPage({ searchParams }: PageProps<"/caja">) {
   const [data, catalog] = await Promise.all([rpc<Overview>("cash_overview", { date }), rpc<Catalog>("inspection_catalog")]);
   const boxes = [...data.boxes].sort((a, b) => Number(b.kind === "principal") - Number(a.kind === "principal"));
   const principal = boxes.find((b) => b.kind === "principal");
-  const electronic = data.income_by_method.filter((m) => !m.physical).reduce((s, m) => s + m.amount_cents, 0);
+  const electronic = data.income_by_method.filter((m) => !m.physical && m.kind !== "cuenta_corriente").reduce((s, m) => s + m.amount_cents, 0);
   const cashIncome = data.income_by_method.filter((m) => m.physical).reduce((s, m) => s + m.amount_cents, 0);
 
   return (
@@ -122,7 +122,7 @@ export default async function CashPage({ searchParams }: PageProps<"/caja">) {
         </div>
 
         <Card>
-          <CardHeader title="Cobros por medio de pago" description="Incluye recargos por financiación" />
+          <CardHeader title="Cobros por medio de pago" description="Incluye recargos y pagos de cuentas corrientes" />
           <ul className="divide-y divide-line-soft">
             {data.income_by_method.length === 0 && <li className="px-4 py-6 text-center text-sm text-ink-subtle">Sin cobros en la fecha.</li>}
             {data.income_by_method.map((m) => (
@@ -130,7 +130,7 @@ export default async function CashPage({ searchParams }: PageProps<"/caja">) {
                 <span className="min-w-0 flex-1">
                   {m.method} <span className="text-xs text-ink-subtle">· {m.count}</span>
                 </span>
-                {!m.physical && <Badge tone="info">Electrónico</Badge>}
+                {m.kind === "cuenta_corriente" ? <Badge>A cobrar</Badge> : !m.physical && <Badge tone="info">Electrónico</Badge>}
                 <span className="num w-28 text-right font-medium">{formatMoney(m.amount_cents)}</span>
               </li>
             ))}

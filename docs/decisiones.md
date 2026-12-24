@@ -16,3 +16,5 @@
 | D-12 | Fecha operativa (`business_date`) calculada en la base con la zona horaria configurada | Evita desfasajes de medianoche y depender del reloj del cliente. |
 | D-13 | Sesión demo con cookie firmada (HMAC) y modo demo bloqueado en producción de Vercel | Evita que la demo quede expuesta por accidente en un despliegue real. |
 | D-14 | Cada verificación tiene como máximo una reinspección (índice único parcial) | Trazabilidad clara: origen → reinspección. Para otra instancia se ingresa una verificación nueva. |
+| D-15 | Una verificación en cuenta corriente es ingreso el día del servicio; el pago posterior cancela deuda | Evita contar dos veces el mismo servicio. Del pago solo suma como ingreso el recargo por financiación (`private.income_lines`). |
+| D-16 | Los pagos de cuenta corriente cancelan primero los cargos más antiguos, sin guardar imputaciones | La mora se deduce del saldo y nunca queda desincronizada del libro. |

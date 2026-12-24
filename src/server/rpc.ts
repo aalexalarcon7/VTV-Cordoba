@@ -57,6 +57,9 @@ export type RpcName =
   | "expense_category_save"
   | "bank_account_save"
   | "customer_account_save"
+  | "customer_account_statement"
+  | "account_payment_create"
+  | "account_payment_annul"
   | "period_close_month"
   | "dashboard_summary";
 
