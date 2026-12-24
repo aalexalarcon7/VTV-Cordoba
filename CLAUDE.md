@@ -23,6 +23,6 @@ Sistema de gestión de una planta VTV en Córdoba (una sola planta, sin multiten
 
 ## Verificación
 
-`npm run typecheck` · `npm run lint` · `npm test` · `npm run build`. Para la UI: `npm run dev` (configuración `vtv-cordoba` en `.claude/launch.json`, conectada a Supabase vía `.env.local`).
+`npm run typecheck` · `npm run lint` · `npm test` · `npm run build` · `npm run test:e2e` (recorridos en Edge contra una demo propia en el puerto 3100; nunca usa Supabase). Para la UI: `npm run dev` (configuración `vtv-cordoba` en `.claude/launch.json`, conectada a Supabase vía `.env.local`).
 
 Pendientes y decisiones: `docs/pendientes.md`, `docs/decisiones.md`.
