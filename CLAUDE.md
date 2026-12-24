@@ -14,7 +14,7 @@ Sistema de gestión de una planta VTV en Córdoba (una sola planta, sin multiten
 ## Cómo está armado (leer docs/arquitectura.md antes de cambios grandes)
 
 - Toda la lógica de negocio vive en RPC Postgres `public.<fn>(p jsonb)` dentro de `supabase/migrations/`. La app llama `rpc(fn, params)` desde `src/server/rpc.ts`. Para agregar una RPC: escribirla en SQL con `private.require_permission`, sumarla a `RpcName` y escribir su prueba en `tests/db/`.
-- **Las migraciones 0100–2000 ya están aplicadas en Supabase (proyecto `fcgafwhqrryqqmuiiyby`): nunca editar una migración aplicada.** Cada cambio va en una migración nueva. Para aplicarla (con OK del usuario): `env -u SUPABASE_ACCESS_TOKEN npx supabase db push --remote --dry-run`, revisar, y luego sin `--dry-run` con `--yes`. Hay que quitar `SUPABASE_ACCESS_TOKEN`: en las variables de Windows del usuario hay un token de otra cuenta.
+- **Las migraciones 0100–2100 ya están aplicadas en Supabase (proyecto `fcgafwhqrryqqmuiiyby`): nunca editar una migración aplicada.** Cada cambio va en una migración nueva. Para aplicarla (con OK del usuario): `env -u SUPABASE_ACCESS_TOKEN npx supabase db push --remote --dry-run`, revisar, y luego sin `--dry-run` con `--yes`. Hay que quitar `SUPABASE_ACCESS_TOKEN`: en las variables de Windows del usuario hay un token de otra cuenta.
 - Para probar la UI sin tocar la base real: configuración `vtv-cordoba-demo` de `.claude/launch.json` (fuerza el modo demo, puerto 3001, compila en `.next-demo` y puede correr junto a la app real en el 3000).
 - Errores de negocio: `private.fail('CODIGO', 'mensaje')`. El código llega como `AppError.code`.
 - Permisos: `modulo.accion` en `src/lib/auth/permissions.ts` **y** en `20261212001000_base_catalog.sql`. Una prueba verifica que coincidan.

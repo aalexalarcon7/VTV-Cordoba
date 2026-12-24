@@ -26,6 +26,10 @@ update public.employees e set doc_number = v.doc, phone = v.phone
  where e.full_name = v.name;
 insert into public.employees (full_name, doc_number, position, hired_on, active, ended_on, end_reason) values
   ('Rubén Castro', '22444555', 'Inspector', '2024-03-01', false, '2026-06-30', 'Se jubiló');
+insert into public.salary_rates (employee_id, from_month, pay_period, amount_cents)
+select id, date_trunc('month', hired_on)::date, case when full_name = 'Martín Ríos' then 'quincenal' else 'mensual' end,
+       case when full_name = 'Martín Ríos' then base_salary_cents / 2 else base_salary_cents end
+from public.employees where base_salary_cents is not null;
 
 update public.app_settings set value = '{"nombre": "Planta VTV Córdoba (nombre provisorio)", "direccion": "Dirección a definir", "cuit": null, "telefono": null}'
  where key = 'planta.datos';

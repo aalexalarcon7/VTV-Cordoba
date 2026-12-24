@@ -86,7 +86,7 @@ export default async function ExpensesPage({ searchParams }: PageProps<"/gastos"
               header: <span className="sr-only">Acciones</span>,
               align: "right",
               cell: (r) =>
-                r.status !== "vigente" ? <Badge tone="muted">Anulado</Badge> : can(session, "gastos.anular") && r.source === "manual" ? <AnnulExpenseButton id={r.id} label={`N° ${r.number}`} /> : r.source === "obligacion" ? <Link href="/pagos-vencimientos/historial" className="whitespace-nowrap text-xs font-medium text-brand hover:underline">Ver pago</Link> : null,
+                r.status !== "vigente" ? <Badge tone="muted">Anulado</Badge> : can(session, "gastos.anular") && r.source === "manual" ? <AnnulExpenseButton id={r.id} label={`N° ${r.number}`} /> : r.source === "obligacion" ? <Link href="/pagos-vencimientos/historial" className="whitespace-nowrap text-xs font-medium text-brand hover:underline">Ver pago</Link> : r.source === "sueldos" && can(session, "sueldos.ver") ? <Link href="/sueldos" className="whitespace-nowrap text-xs font-medium text-brand hover:underline">Ver sueldos</Link> : null,
             },
           ]}
         />
