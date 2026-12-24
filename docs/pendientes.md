@@ -10,7 +10,7 @@
 | Detalle de verificación | Real | Resultado (atajos 1/2/3), defectos, cobro simple o mixto, documentos, anulación, trazabilidad. |
 | Autos del día / Mis pendientes / Historial / Reinspecciones | Real | Paginación y filtros en el servidor. |
 | Obleas y formularios | Real | Emisión, impresión, reimpresión con motivo y anulación con reemisión. Los formatos se editan como JSON con vista previa (falta un editor visual de arrastrar y soltar). |
-| Caja | Parcial | Saldo esperado, movimientos, cierre con arqueo y arrastre. Faltan el resumen semanal, la conciliación bancaria, las rendiciones de caja chica y la confirmación de entregas en la interfaz. |
+| Caja | Real | Jornada con cierre y arqueo, resumen semanal, acreditación manual de transferencias y tarjetas, entregas de efectivo y rendiciones de caja chica. Falta importar el extracto bancario (depende del formato del banco). |
 | Gastos | Real | Alta, anulación con reverso de caja y filtros. |
 | Tarifas | Real | Consulta y alta de valores con vigencia futura. Las categorías se administran en Configuración. |
 | Usuarios | Parcial | Cambio de rol y activación. El alta con invitación requiere Supabase (servicio en el servidor). |
@@ -40,5 +40,5 @@ Hoy figuran como **pendientes** en Configuración o usan valores de demostració
 - Alta de usuarios desde la app (ruta de servidor con service role, nunca en el cliente).
 - Supabase Storage para fotos de inspección y comprobantes de transferencias.
 - Editor visual (arrastrar y soltar) de formatos de documentos.
-- Pruebas end-to-end con Playwright del flujo completo (hoy: 46 pruebas de base de datos y verificación manual en el navegador).
+- Pruebas end-to-end con Playwright del flujo completo (hoy: 53 pruebas de base de datos y verificación manual en el navegador).
 - Despliegue en Vercel (no realizado por indicación).

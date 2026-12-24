@@ -13,12 +13,13 @@ import { annulExpenseAction, expenseAction } from "../caja/actions";
 
 type Opt = { id: string; name: string };
 
-export function NewExpenseButton({ categories, methods, today }: { categories: Opt[]; methods: (Opt & { physical: boolean })[]; today: string }) {
+export function NewExpenseButton({ categories, methods, boxes, today }: { boxes: { code: string; name: string }[]; categories: Opt[]; methods: (Opt & { physical: boolean })[]; today: string }) {
   const router = useRouter();
   const toast = useToast();
   const [open, setOpen] = useState(false);
   const [category, setCategory] = useState("");
   const [method, setMethod] = useState(methods[0]?.id ?? "");
+  const [box, setBox] = useState(boxes[0]?.code ?? "principal");
   const [amount, setAmount] = useState("");
   const [description, setDescription] = useState("");
   const [date, setDate] = useState(today);
@@ -31,9 +32,9 @@ export function NewExpenseButton({ categories, methods, today }: { categories: O
     if (!cents) return setError("Ingresá un importe válido.");
     setError(null);
     start(async () => {
-      const res = await expenseAction({ category_id: category, payment_method_id: method, amount_cents: cents, description, business_date: physical ? undefined : date });
+      const res = await expenseAction({ category_id: category, payment_method_id: method, amount_cents: cents, description, box_code: physical ? box : undefined, business_date: physical ? undefined : date });
       if (!res.ok) return setError(res.error);
-      toast.success("Gasto registrado", physical ? "Se descontó de la caja principal." : undefined);
+      toast.success("Gasto registrado", physical ? `Se descontó de: ${boxes.find((b) => b.code === box)?.name ?? "Caja principal"}.` : undefined);
       setOpen(false);
       setAmount("");
       setDescription("");
@@ -91,6 +92,19 @@ export function NewExpenseButton({ categories, methods, today }: { categories: O
           <Field label="Fecha">
             {(p) => <Input {...p} type="date" value={physical ? today : date} disabled={physical} max={today} onChange={(e) => setDate(e.target.value)} />}
           </Field>
+          {physical && boxes.length > 1 && (
+            <Field label="Sale de" className="sm:col-span-2">
+              {(p) => (
+                <Select {...p} value={box} onChange={(e) => setBox(e.target.value)}>
+                  {boxes.map((b) => (
+                    <option key={b.code} value={b.code}>
+                      {b.name}
+                    </option>
+                  ))}
+                </Select>
+              )}
+            </Field>
+          )}
           <Field label="Descripción" required className="sm:col-span-2">
             {(p) => <Input {...p} value={description} onChange={(e) => setDescription(e.target.value)} maxLength={200} />}
           </Field>

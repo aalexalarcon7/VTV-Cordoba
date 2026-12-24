@@ -8,7 +8,7 @@ import { Dialog } from "@/components/ui/dialog";
 import { Field, Input, Select } from "@/components/ui/form";
 import { Alert } from "@/components/ui/display";
 import { useToast } from "@/components/ui/toast";
-import { cn, formatMoney, parseMoneyToCents } from "@/lib/format";
+import { cn, formatDate, formatMoney, parseMoneyToCents } from "@/lib/format";
 import { cashMovementAction, closeCashAction } from "./actions";
 
 const KINDS = [
@@ -151,7 +151,7 @@ export function MovementButton({ boxes, banks, canAdjust }: { boxes: { code: str
   );
 }
 
-export function CloseCashButton({ boxCode, boxName, expectedCents }: { boxCode: string; boxName: string; expectedCents: number }) {
+export function CloseCashButton({ boxCode, boxName, expectedCents, date }: { boxCode: string; boxName: string; expectedCents: number; date: string }) {
   const router = useRouter();
   const toast = useToast();
   const [open, setOpen] = useState(false);
@@ -171,7 +171,7 @@ export function CloseCashButton({ boxCode, boxName, expectedCents }: { boxCode: 
         open={open}
         onOpenChange={setOpen}
         size="sm"
-        title={`Cierre · ${boxName}`}
+        title={`Cierre · ${boxName} · ${formatDate(date)}`}
         description="El saldo contado pasa como apertura de la próxima jornada. Después del cierre no se registran más movimientos en el día."
         footer={
           <>
@@ -184,7 +184,7 @@ export function CloseCashButton({ boxCode, boxName, expectedCents }: { boxCode: 
               disabled={countedCents === null}
               onClick={() =>
                 start(async () => {
-                  const res = await closeCashAction({ box_code: boxCode, counted_cents: countedCents, notes: notes || undefined });
+                  const res = await closeCashAction({ box_code: boxCode, date, counted_cents: countedCents, notes: notes || undefined });
                   if (!res.ok) return setError(res.error);
                   toast.success(`${boxName} cerrada`, res.data.difference_cents === 0 ? "Sin diferencias." : `Diferencia: ${formatMoney(res.data.difference_cents)}`);
                   setOpen(false);

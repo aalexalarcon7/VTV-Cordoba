@@ -344,5 +344,13 @@ begin
   from (select account_id, sum(amount_cents)::bigint as balance from public.account_entries group by account_id) x
   where x.balance > 1;
 
+  -- Entrega al jefe, fondo de caja chica y gastos sin rendir.
+  perform public.cash_movement_create('{"kind": "entrega_jefe", "amount_cents": 15000000, "description": "Entrega de la mañana"}');
+  perform public.cash_movement_create('{"kind": "transferencia_entre_cajas", "target_box_code": "caja_chica", "amount_cents": 6000000, "description": "Fondo de caja chica"}');
+  perform public.expense_create(jsonb_build_object('category_id', (select id from public.expense_categories where code = 'insumos'),
+            'payment_method_id', v_cash, 'amount_cents', 850000, 'description', 'Resmas y biromes', 'box_code', 'caja_chica'));
+  perform public.expense_create(jsonb_build_object('category_id', (select id from public.expense_categories where code = 'mantenimiento'),
+            'payment_method_id', v_cash, 'amount_cents', 1240000, 'description', 'Focos para la línea 1', 'box_code', 'caja_chica'));
+
   perform set_config('request.jwt.claims', '', true);
 end $$;

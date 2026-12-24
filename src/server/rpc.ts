@@ -60,6 +60,13 @@ export type RpcName =
   | "customer_account_statement"
   | "account_payment_create"
   | "account_payment_annul"
+  | "cash_handovers_list"
+  | "cash_week_summary"
+  | "settlements_list"
+  | "settlements_update"
+  | "petty_cash_overview"
+  | "petty_cash_report_create"
+  | "petty_cash_report_review"
   | "period_close_month"
   | "dashboard_summary";
 

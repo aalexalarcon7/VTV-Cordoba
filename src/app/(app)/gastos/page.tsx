@@ -25,6 +25,10 @@ export default async function ExpensesPage({ searchParams }: PageProps<"/gastos"
   };
   const page = Number(typeof sp.page === "string" ? sp.page : 1) || 1;
   const [data, catalog] = await Promise.all([rpc<ListResult>("expenses_list", { ...params, page, page_size: 25 }), rpc<Catalog>("inspection_catalog")]);
+  const boxes =
+    can(session, "caja.ver") && can(session, "gastos.registrar")
+      ? (await rpc<{ boxes: { code: string; name: string; kind: string }[] }>("cash_overview")).boxes.sort((a, b) => Number(b.kind === "principal") - Number(a.kind === "principal"))
+      : [];
   const methods = catalog.payment_methods.filter((m) => m.kind !== "cuenta_corriente").map((m) => ({ id: m.id, name: m.name, physical: m.affects_physical_cash }));
 
   return (
@@ -32,7 +36,7 @@ export default async function ExpensesPage({ searchParams }: PageProps<"/gastos"
       <PageHeader
         title="Gastos"
         description={`${formatDate(data.from)} al ${formatDate(data.to)} · total vigente ${formatMoney(data.sum_cents)}`}
-        actions={can(session, "gastos.registrar") && data.categories.length > 0 && <NewExpenseButton categories={data.categories} methods={methods} today={session.business_date} />}
+        actions={can(session, "gastos.registrar") && data.categories.length > 0 && <NewExpenseButton categories={data.categories} methods={methods} boxes={boxes} today={session.business_date} />}
       />
       {data.categories.length === 0 && (
         <div className="mb-4">

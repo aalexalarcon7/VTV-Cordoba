@@ -25,7 +25,7 @@ export const NAVIGATION: NavGroup[] = [
   {
     label: "Finanzas",
     items: [
-      { href: "/caja", label: "Caja", icon: "wallet", permission: "caja.ver", status: "parcial" },
+      { href: "/caja", label: "Caja", icon: "wallet", permission: "caja.ver", status: "real" },
       { href: "/gastos", label: "Gastos", icon: "receipt", permission: "gastos.ver", status: "real" },
       { href: "/cuentas-corrientes", label: "Cuentas corrientes", icon: "book", permission: "cuentas.ver", status: "real" },
       { href: "/pagos-vencimientos", label: "Pagos y vencimientos", icon: "calendar", permission: "obligaciones.ver", status: "prototipo" },

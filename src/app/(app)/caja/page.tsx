@@ -7,6 +7,7 @@ import { DataTable } from "@/components/ui/data-table";
 import { CASH_MOVEMENT_KIND } from "@/lib/domain/labels";
 import { cn, formatDate, formatMoney, formatTime } from "@/lib/format";
 import type { Catalog } from "../verificaciones/types";
+import { CashTabs } from "./cash-tabs";
 import { CloseCashButton, MovementButton } from "./cash-forms";
 
 export const metadata: Metadata = { title: "Caja" };
@@ -61,6 +62,8 @@ export default async function CashPage({ searchParams }: PageProps<"/caja">) {
         }
       />
 
+      <CashTabs />
+
       <Card className="mb-5">
         <div className="grid grid-cols-2 lg:grid-cols-4 lg:divide-x divide-line-soft max-lg:[&>*]:border-b max-lg:[&>*]:border-line-soft">
           <StatTile label="Efectivo esperado · principal" value={formatMoney(principal?.session?.expected_cents ?? null)} detail={principal?.session ? `Apertura ${formatMoney(principal.session.opening_cents)}` : "Sin movimientos"} />
@@ -87,7 +90,7 @@ export default async function CashPage({ searchParams }: PageProps<"/caja">) {
                   b.session && (
                     <>
                       <Badge tone={b.session.status === "cerrada" ? "neutral" : "ok"}>{b.session.status === "cerrada" ? "Cerrada" : "Abierta"}</Badge>
-                      {b.session.status === "abierta" && can(session, "caja.cerrar") && <CloseCashButton boxCode={b.code} boxName={b.name} expectedCents={b.session.expected_cents} />}
+                      {b.session.status === "abierta" && can(session, "caja.cerrar") && <CloseCashButton boxCode={b.code} boxName={b.name} expectedCents={b.session.expected_cents} date={date} />}
                     </>
                   )
                 }
@@ -135,9 +138,6 @@ export default async function CashPage({ searchParams }: PageProps<"/caja">) {
               </li>
             ))}
           </ul>
-          <p className="border-t border-line-soft px-4 py-3 text-xs text-ink-subtle">
-            Resumen semanal, conciliación bancaria y rendiciones de caja chica: próxima etapa.
-          </p>
         </Card>
       </div>
     </>

@@ -18,3 +18,4 @@
 | D-14 | Cada verificación tiene como máximo una reinspección (índice único parcial) | Trazabilidad clara: origen → reinspección. Para otra instancia se ingresa una verificación nueva. |
 | D-15 | Una verificación en cuenta corriente es ingreso el día del servicio; el pago posterior cancela deuda | Evita contar dos veces el mismo servicio. Del pago solo suma como ingreso el recargo por financiación (`private.income_lines`). |
 | D-16 | Los pagos de cuenta corriente cancelan primero los cargos más antiguos, sin guardar imputaciones | La mora se deduce del saldo y nunca queda desincronizada del libro. |
+| D-17 | Una rendición de caja chica congela su detalle; si se observa, libera los gastos y se presenta otra | Se corrige sin editar lo presentado y queda historial de cada intento. |
