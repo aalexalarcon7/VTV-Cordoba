@@ -13,7 +13,7 @@
 | Caja | Real | Jornada con cierre y arqueo, resumen semanal, acreditación manual de transferencias y tarjetas, entregas de efectivo y rendiciones de caja chica. Falta importar el extracto bancario (depende del formato del banco). |
 | Gastos | Real | Alta, anulación con reverso de caja y filtros. |
 | Tarifas | Real | Consulta y alta de valores con vigencia futura. Las categorías se administran en Configuración. |
-| Usuarios | Parcial | Cambio de rol y activación. El alta con invitación requiere Supabase (servicio en el servidor). |
+| Usuarios | Real | Alta con enlace de un solo uso para elegir la contraseña, enlace para cambiarla, rol y activación. Con Supabase requiere `SUPABASE_SERVICE_ROLE_KEY` en el servidor. |
 | Configuración | Real | Categorías, líneas, defectos, lotes de numeración, reglas de emisión, formatos versionados con vista previa, categorías de gasto y cuentas bancarias. Los parámetros generales se editan como JSON técnico (faltan formularios específicos). |
 | Cuentas corrientes | Real | Cuentas con límite de crédito, pagos (con anulación), estado de cuenta por período imprimible y deuda vencida. |
 | Pagos y vencimientos, Reportes, Histórico, Empleados, Asistencia, Sueldos, Recordatorios | Prototipo | Modelo de datos y permisos listos. Falta la interfaz. |
@@ -37,8 +37,8 @@ Hoy figuran como **pendientes** en Configuración o usan valores de demostració
 
 ## Pendientes técnicos
 
-- Alta de usuarios desde la app (ruta de servidor con service role, nunca en el cliente).
+- Envío automático de invitaciones por correo (requiere un servidor SMTP propio; hoy el jefe comparte el enlace).
 - Supabase Storage para fotos de inspección y comprobantes de transferencias.
 - Editor visual (arrastrar y soltar) de formatos de documentos.
-- Pruebas end-to-end con Playwright del flujo completo (hoy: 53 pruebas de base de datos y verificación manual en el navegador).
+- Pruebas end-to-end con Playwright del flujo completo (hoy: 57 pruebas de base de datos y verificación manual en el navegador).
 - Despliegue en Vercel (no realizado por indicación).

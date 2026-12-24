@@ -157,17 +157,19 @@ export function UserRoleControl({ id, role, active, self }: { id: string; role: 
       <label className="sr-only" htmlFor={`role-${id}`}>
         Rol
       </label>
-      <Select
-        id={`role-${id}`}
-        value={role}
-        disabled={pending}
-        className="h-8 w-36 text-[13px]"
-        onChange={(e) => run(() => updateUserAction({ id, role_code: e.target.value, active }), "Rol actualizado", () => {})}
-      >
-        <option value="jefe">Jefe</option>
-        <option value="gerente">Gerente</option>
-        <option value="trabajador">Trabajador</option>
-      </Select>
+      <div className="w-32 shrink-0">
+        <Select
+          id={`role-${id}`}
+          value={role}
+          disabled={pending}
+          className="h-8 text-[13px]"
+          onChange={(e) => run(() => updateUserAction({ id, role_code: e.target.value, active }), "Rol actualizado", () => {})}
+        >
+          <option value="jefe">Jefe</option>
+          <option value="gerente">Gerente</option>
+          <option value="trabajador">Trabajador</option>
+        </Select>
+      </div>
       <Button variant={active ? "ghost" : "secondary"} size="sm" loading={pending} onClick={() => run(() => updateUserAction({ id, role_code: role, active: !active }), active ? "Usuario desactivado" : "Usuario activado", () => {})}>
         {active ? "Desactivar" : "Activar"}
       </Button>

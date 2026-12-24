@@ -8,7 +8,8 @@ import { DEMO_SESSION_COOKIE, supabaseConfig } from "@/lib/mode";
  * En modo Supabase además refresca el token de sesión.
  */
 export async function proxy(request: NextRequest) {
-  const isLogin = request.nextUrl.pathname === "/login";
+  // Únicas pantallas sin sesión: ingreso y creación de contraseña con enlace.
+  const isPublic = ["/login", "/crear-clave"].includes(request.nextUrl.pathname);
   const config = supabaseConfig();
   let response = NextResponse.next({ request });
   let hasSession: boolean;
@@ -30,7 +31,7 @@ export async function proxy(request: NextRequest) {
     hasSession = request.cookies.has(DEMO_SESSION_COOKIE);
   }
 
-  if (!hasSession && !isLogin) {
+  if (!hasSession && !isPublic) {
     const url = request.nextUrl.clone();
     url.pathname = "/login";
     url.search = "";

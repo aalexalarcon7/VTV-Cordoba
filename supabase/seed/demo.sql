@@ -11,6 +11,8 @@ insert into auth.users (id, email, raw_app_meta_data, raw_user_meta_data) values
   ('00000000-0000-4000-a000-000000000003', 'trabajador@demo.local', '{"role":"trabajador"}', '{"full_name":"Sofía Paz"}'),
   ('00000000-0000-4000-a000-000000000004', 'trabajador2@demo.local', '{"role":"trabajador"}', '{"full_name":"Martín Ríos"}');
 
+update auth.users set last_sign_in_at = now();
+
 insert into public.employees (profile_id, full_name, position, hired_on, base_salary_cents) values
   ('00000000-0000-4000-a000-000000000001', 'Laura Méndez', 'Jefa de planta', '2024-03-01', null),
   ('00000000-0000-4000-a000-000000000002', 'Diego Ferreyra', 'Gerente', '2024-05-15', 145000000),

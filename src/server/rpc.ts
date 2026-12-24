@@ -15,6 +15,8 @@ export type RpcName =
   | "session_me"
   | "users_list"
   | "users_update"
+  | "user_invite_authorize"
+  | "user_access_link_authorize"
   | "inspection_catalog"
   | "vehicle_lookup"
   | "inspection_create"

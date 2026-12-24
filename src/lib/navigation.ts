@@ -51,7 +51,7 @@ export const NAVIGATION: NavGroup[] = [
     label: "Administración",
     items: [
       { href: "/tarifas", label: "Tarifas", icon: "tag", permission: "tarifas.ver", status: "parcial" },
-      { href: "/usuarios", label: "Usuarios", icon: "shield", permission: "usuarios.gestionar", status: "parcial" },
+      { href: "/usuarios", label: "Usuarios", icon: "shield", permission: "usuarios.gestionar", status: "real" },
       { href: "/recordatorios", label: "Recordatorios WhatsApp", icon: "message", permission: "comunicaciones.ver", status: "prototipo" },
       { href: "/configuracion", label: "Configuración", icon: "settings", permission: "configuracion.ver", status: "real" },
     ],

@@ -58,6 +58,15 @@ Abrir http://localhost:3000. Sin variables de Supabase la app arranca en **modo 
 5. Copiar `.env.example` a `.env.local` y completar `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (**Project Settings → API Keys**). Reiniciar `npm run dev`: la pantalla de ingreso pasa a pedir correo y contraseña.
 6. Cargar la configuración pendiente desde **Configuración** y **Tarifas**.
 
+### Alta de usuarios
+
+Desde **Usuarios → Nuevo usuario** el jefe crea la cuenta y obtiene un enlace de un solo uso para que la persona elija su contraseña. La app no envía correos. Para habilitarlo:
+
+1. En Supabase, **Project Settings → API Keys**, copiar la clave secreta (`sb_secret_...`, o la `service_role` anterior).
+2. Pegarla en `.env.local` como `SUPABASE_SERVICE_ROLE_KEY=...` y reiniciar el servidor.
+
+Esa clave da acceso total a la base: no va en el repositorio, en capturas ni en mensajes, y nunca lleva el prefijo `NEXT_PUBLIC_`. Solo la usa `src/server/auth/access-links.ts`. La duración del enlace es la que tenga configurada Supabase para los enlaces por correo (**Authentication → Sign In / Providers → Email**).
+
 ## Estructura
 
 ```
@@ -68,6 +77,7 @@ supabase/admin/        Scripts manuales (alta del primer Jefe)
 src/app/(app)/         Pantallas autenticadas (una carpeta por módulo)
 src/app/(print)/       Previsualización e impresión de documentos
 src/app/login/         Ingreso
+src/app/crear-clave/   Creación de contraseña con enlace
 src/components/        UI reutilizable (ui/, charts/, shell/)
 src/server/            Acceso a datos: gateway RPC, sesión, Supabase, PGlite
 src/lib/               Formato, permisos, navegación, validación, render de documentos
