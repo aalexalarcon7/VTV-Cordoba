@@ -84,6 +84,9 @@ describe("administración de catálogos", () => {
       rpc(db, "jefe", "document_series_create", { kind_code: "oblea", code: "2026-B", prefix: "OB-", range_start: 400, range_end: 900 }),
       "PARAMETRO_INVALIDO",
     );
+    // Los certificados son otro papel, con numeración propia: su rango puede coincidir.
+    const f = await rpc(db, "jefe", "document_series_create", { kind_code: "formulario", code: "2026-A", prefix: "OB-", pad_length: 6, range_start: 1, range_end: 500, activate: false });
+    expect(f.active).toBe(false);
     const b = await rpc(db, "jefe", "document_series_create", { kind_code: "oblea", code: "2026-B", prefix: "OB-", pad_length: 6, range_start: 501, range_end: 1000, activate: false });
     expect(b.active).toBe(false);
     await rpc(db, "jefe", "document_series_set_active", { id: b.id });

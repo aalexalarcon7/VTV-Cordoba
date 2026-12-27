@@ -49,12 +49,14 @@ export function EntityDialog({
   const router = useRouter();
   const toast = useToast();
   const [open, setOpen] = useState(false);
-  const [values, setValues] = useState<Record<string, unknown>>(initial);
+  // Todo campo arranca con un valor: uno sin tocar llega vacío, no ausente.
+  const blankValues = () => ({ ...Object.fromEntries(fields.map((f) => [f.name, f.type === "checkbox" ? false : ""])), ...initial });
+  const [values, setValues] = useState<Record<string, unknown>>(blankValues);
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
 
   function openDialog() {
-    setValues(initial);
+    setValues(blankValues());
     setError(null);
     setOpen(true);
   }

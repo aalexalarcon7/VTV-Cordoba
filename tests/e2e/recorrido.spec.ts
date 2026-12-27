@@ -96,3 +96,18 @@ test("un trabajador no entra a las pantallas de gestión", async ({ page }) => {
     await expect(page, path).toHaveURL(/\/sin-acceso/);
   }
 });
+
+test("carga lotes con los opcionales vacíos y el mismo rango para certificados y obleas", async ({ page }) => {
+  await login(page, "jefe");
+  await page.goto("/configuracion/documentos");
+  for (const [index, code] of ["PRUEBA-FORM", "PRUEBA-OBLEA"].entries()) {
+    await page.getByRole("button", { name: "Cargar lote" }).nth(index).click();
+    const dialog = page.getByRole("dialog");
+    await dialog.getByLabel("Código del lote").fill(code);
+    await dialog.getByLabel("Número inicial").fill("900001");
+    await dialog.getByLabel("Número final").fill("900050");
+    await dialog.getByRole("button", { name: "Guardar" }).click();
+    await expect(dialog).toHaveCount(0);
+    await expect(page.getByText(code)).toBeVisible();
+  }
+});
