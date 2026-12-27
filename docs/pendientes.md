@@ -48,4 +48,4 @@ Hoy figuran como **pendientes** en Configuración o usan valores de demostració
 - Supabase Storage para fotos de inspección y comprobantes de transferencias.
 - Editor visual (arrastrar y soltar) de formatos de documentos.
 - Ampliar los recorridos en el navegador (`tests/e2e`, 4 hoy: aprobado, condicional con reinspección, corrección con reemplazo del certificado y accesos del trabajador). Sin cubrir: caja y rendiciones, gastos, cuentas corrientes, sueldos y cierre de mes, que tienen pruebas de base de datos (102).
-- Despliegue en Vercel (no realizado por indicación).
+- Publicación en Vercel: proyecto preparado, falta que el dueño de la cuenta lo importe ([guía](publicacion.md)).
